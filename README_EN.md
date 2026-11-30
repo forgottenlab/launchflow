@@ -83,7 +83,7 @@ Select Run or press `Ctrl+R` to execute the plan from top to bottom. The log dra
 
 Command steps run in the background without opening a console window, but the original diagnostic information is retained. When Windows returns `9009`, LaunchFlow keeps the return code and stderr and also explains that the executable command could not be found and that installation or PATH should be checked. Missing target files and insufficient permission receive similarly direct explanations. The raw `command`, `returncode`, `stdout`, and `stderr` remain available rather than being replaced by the friendly message.
 
-An Application step launches an external process and continues without waiting for that process to exit; its post-launch delay can provide startup time. URL uses the system default browser. Wait is an explicit pause within the plan. When a step fails, the log identifies the failing position so the user can return to that card and correct its settings.
+An Application step launches an external process and continues without waiting for that process to exit; its post-launch delay can provide startup time. After you add an Application step, type a program name such as steam and click Find or press Enter in the path field; you do not have to walk the filesystem first. You can still browse or paste an absolute path. Find searches common local locations only and does not scan the whole disk. URL uses the system default browser. Wait is an explicit pause within the plan. When a step fails, the log identifies the failing position so the user can return to that card and correct its settings.
 
 ## 🗂️ Plans, Recent Files, and Backups
 
@@ -135,7 +135,7 @@ A normal packaged workflow is:
 1. Place `LaunchFlow.exe` in an ordinary user-writable directory and start it.
 2. If activation is requested, copy the offline request code and send it to the license administrator.
 3. Import the returned `.lic` file to complete local verification.
-4. Create a plan, add steps in order, and fill in their parameters.
+4. Create a plan, add steps in order, and fill in their parameters. When adding an Application step, you can look it up by name, browse, or type a path.
 5. Test-run the plan and resolve any remaining log errors.
 6. Save the plan, and export it only when a separate launcher is needed.
 

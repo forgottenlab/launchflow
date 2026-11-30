@@ -26,12 +26,13 @@ import math
 import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
 from urllib.parse import urlparse
 
 from shared.url_normalization import normalize_missing_url_scheme
 
-from shared.models import Plan
+if TYPE_CHECKING:
+    from shared.models import Plan
 
 
 BASIC_FIXED_DELAY_SECONDS = 1.0
@@ -191,6 +192,13 @@ class BasicPolicyDependencies:
     shortcut_resolver: ShortcutResolver | ShortcutResolverCallable | None = None
 
 
+def _is_plan(value: object) -> bool:
+    # Import Plan only when a caller actually needs to distinguish a Plan object.
+    from shared.models import Plan
+
+    return isinstance(value, Plan)
+
+
 def validate_basic_plan_document(
     document: Any,
     *,
@@ -211,7 +219,7 @@ def validate_basic_plan_document(
         drive_classifier=drive_classifier,
         shortcut_resolver=shortcut_resolver,
     )
-    if isinstance(document, Plan):
+    if _is_plan(document):
         return validate_basic_plan(
             document,
             filesystem=deps.filesystem,
@@ -236,7 +244,7 @@ def validate_basic_plan(
     use validate_basic_plan_document() first.
     """
 
-    if not isinstance(plan, Plan):
+    if not _is_plan(plan):
         return BasicPolicyResult(
             False,
             (

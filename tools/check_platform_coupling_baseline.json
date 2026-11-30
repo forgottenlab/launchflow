@@ -1243,7 +1243,7 @@
       "allowed_to_remain": true
     },
     {
-      "fingerprint": "2b6e2a2bbad56426944a",
+      "fingerprint": "facd86a1fe0ed7d1f641",
       "path": "editor/edition_ui.py",
       "rule_id": "WIN-ASSET-001",
       "area": "artifacts",
@@ -1253,7 +1253,7 @@
       "allowed_to_remain": true
     },
     {
-      "fingerprint": "5fa9e5285f3e78718375",
+      "fingerprint": "5f30d67b50a941d7cacb",
       "path": "editor/edition_ui.py",
       "rule_id": "WIN-ASSET-001",
       "area": "artifacts",
