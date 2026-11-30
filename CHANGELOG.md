@@ -8,10 +8,13 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed / 变更
+- “+ 应用”改为先添加空白步骤并聚焦路径输入框，不再强制打开文件对话框。路径区用更明确的提示、占位符和「查找」在前的按钮顺序强调按名称查找；在路径框按 Enter 也会触发查找，但输入过程中不会自动改写路径。保存、试运行和导出仍要求填写有效绝对路径。
 - Professional 工作台不再提供“+ 等待”按钮。等待步骤仍可加载、编辑和运行；步骤之间的间隔请使用各步骤的“后续延迟(秒)”。
 - 从 Professional 导出的独立启动器在执行命令步骤时会弹出可交互的控制台窗口（`CREATE_NEW_CONSOLE` 并继承标准输入输出），便于查看输出和交互。编辑器内试运行仍将输出捕获到日志面板。短命令结束时控制台可能很快关闭。
 
 ### Fixed / 修复
+- `tools/check_app_paths_smoke.py` 在干净工作树（没有 gitignored 的 `data/app_templates.json`）上也能运行，并继续证明测试不会改写源码树中的数据文件。
+- 导入 `shared.platform.shortcuts` 不再连带加载 `shared.models`，恢复快捷键策略的隔离约定。`shared.basic_policy` 改为在需要时再导入 Plan。
 - 当日志抽屉被拖到最小高度时，“运行与输出日志”标题不再与状态文本重叠，“恢复高度”按钮保持完整可见且可点击。最小高度以标题行为准，不再被日志正文的最小高度挤扁。
 - 网址若未写 scheme（例如 `www.baidu.com`），会在输入、保存、预检、试运行和导出时统一补上 `https://`。已显式写出的 scheme（包括 http、https 以及其他 scheme）不会被改写。Basic 仍拒绝非 HTTP/HTTPS。
 - 修复 Professional“执行命令”多行输入框在获得焦点时出现模糊/双层蓝框的问题（去掉 QTextEdit 原生边框，只保留样式表描边）。

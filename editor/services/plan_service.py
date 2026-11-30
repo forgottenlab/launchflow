@@ -308,6 +308,10 @@ class PlanService:
             working_dir="",
             delay_after=1.0,
         )
+        # A blank path is a legitimate in-editor draft. Completeness is still
+        # enforced when the plan is saved, trial-run, or exported.
+        if not str(app_path or "").strip():
+            return step
         enforce_basic_policy_on_ingress(Plan(plan_name="app-step", steps=[step]))
         return step
 

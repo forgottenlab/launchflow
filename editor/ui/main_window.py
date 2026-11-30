@@ -117,6 +117,7 @@ from shared.platform.shortcuts import get_shortcut_policy
 from editor.edition_ui import (
     application_file_dialog_filter,
     application_lookup_suffixes,
+    application_path_hint,
     application_path_placeholder,
     brand_title,
     empty_steps_hint,
@@ -2349,6 +2350,7 @@ class MainWindow(QMainWindow):
         self.brand_title_label.setText(brand_title())
         self.empty_steps_subtitle.setText(empty_steps_hint())
         self.app_path_in.setPlaceholderText(application_path_placeholder())
+        self.app_path_hint.setText(application_path_hint())
         self.log_hint.setText(log_hint_text())
 
     def _build_menu_bar(self) -> QMenuBar:
@@ -2444,20 +2446,30 @@ class MainWindow(QMainWindow):
         self.btn_find_app_path = QPushButton("查找")
         self.btn_browse_app_path.setObjectName("AppPathBrowseButton")
         self.btn_find_app_path.setObjectName("AppPathFindButton")
-        self.btn_browse_app_path.setToolTip("打开文件对话框，选择要启动的程序")
-        self.btn_find_app_path.setToolTip("根据输入的关键词在本机查找程序，例如 steam")
+        self.btn_browse_app_path.setToolTip("打开文件对话框，选择要启动的程序。如果更熟悉程序名称，请改用查找。")
+        self.btn_find_app_path.setToolTip("按输入的名称在本机查找程序，例如 steam。不会扫描整个磁盘。也可在路径框中按 Enter。")
         self.application_lookup = lookup_windows_application
         path_row = QWidget()
         path_layout = QHBoxLayout(path_row)
         path_layout.setContentsMargins(0, 0, 0, 0)
         path_layout.setSpacing(8)
         path_layout.addWidget(self.app_path_in, 1)
-        path_layout.addWidget(self.btn_browse_app_path)
         path_layout.addWidget(self.btn_find_app_path)
+        path_layout.addWidget(self.btn_browse_app_path)
+        self.app_path_hint = self._make_label(application_path_hint(), "panel_hint")
+        self.app_path_hint.setObjectName("AppPathHint")
+        self.app_path_hint.setWordWrap(True)
+        path_column = QWidget()
+        path_column_layout = QVBoxLayout(path_column)
+        path_column_layout.setContentsMargins(0, 0, 0, 0)
+        path_column_layout.setSpacing(6)
+        path_column_layout.addWidget(path_row)
+        path_column_layout.addWidget(self.app_path_hint)
         app_form.addRow("步骤名称", self.app_name_in)
-        app_form.addRow("程序路径", path_row)
+        app_form.addRow("程序路径或名称", path_column)
         self.btn_browse_app_path.clicked.connect(self._on_browse_app_path)
         self.btn_find_app_path.clicked.connect(self._on_find_app_path)
+        self.app_path_in.returnPressed.connect(self._on_find_app_path)
         app_form.addRow("启动参数", self.app_args_in)
         app_form.addRow("后续延迟(秒)", self.app_delay_in)
         self.editor_stack.addWidget(self.page_app)
@@ -2746,7 +2758,7 @@ class MainWindow(QMainWindow):
         self.btn_delete_step.setToolTip(
             self._shortcut_tooltip("删除当前选中步骤", self.action_delete_step)
         )
-        self.btn_add_app.setToolTip("添加一个应用启动步骤")
+        self.btn_add_app.setToolTip("添加一个应用步骤。添加后可按名称查找、浏览或填写路径，不必先在磁盘里逐层选择。")
         self.btn_add_url.setToolTip("添加一个网页打开步骤")
         self.btn_add_cmd.setToolTip("添加一个后台命令步骤，输出显示在日志区")
         self.btn_add_wait.setToolTip("等待步骤仍可加载和运行，请使用各步骤的后续延迟。")
@@ -3602,21 +3614,16 @@ class MainWindow(QMainWindow):
 
     # ---------------- add step ----------------
     def _on_add_app_step(self) -> None:
-        """
-        通过文件选择框添加一个应用步骤。
+        """Add a blank Application step so the user can find, browse, or type a path.
 
-        说明：
-        - Professional 支持 exe / bat / cmd / ps1 / lnk 等常见启动入口；
-        - Basic 只提供本地 .exe / .lnk 选择；
-        - 选择成功后会立即将步骤加入当前方案并刷新界面。
+        The add button no longer opens a file dialog first. Completeness is
+        still enforced on save, trial-run, and export. Browse remains available
+        in the inspector after the draft step is created.
         """
-        file_path = self._choose_application_file(start_dir="")
-        if not file_path:
-            return
         if not self._commit_before_editor_boundary("无法新增步骤"):
             return
 
-        new_step = self.plan_service.create_app_step(Path(file_path).stem, file_path)
+        new_step = self.plan_service.create_app_step("新应用", "")
         self.current_plan.steps.append(new_step)
         self.current_editor_index = None
         self._refresh_flow_list()
@@ -3733,15 +3740,14 @@ class MainWindow(QMainWindow):
             self.flow_list.scrollToItem(item)
 
         step = self.current_plan.steps[index]
-        editor = (
-            self.app_name_in
-            if isinstance(step, AppStep)
-            else self.url_name_in
-            if isinstance(step, UrlStep)
-            else self.cmd_name_in
-            if isinstance(step, CommandStep)
-            else self.wait_name_in
-        )
+        if isinstance(step, AppStep):
+            editor = self.app_path_in
+        elif isinstance(step, UrlStep):
+            editor = self.url_name_in
+        elif isinstance(step, CommandStep):
+            editor = self.cmd_name_in
+        else:
+            editor = self.wait_name_in
         editor.setFocus()
         editor.selectAll()
 

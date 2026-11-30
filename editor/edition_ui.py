@@ -32,8 +32,16 @@ BASIC_BRAND_TITLE = "LaunchFlow Basic"
 PROFESSIONAL_EMPTY_STEPS_HINT = "请先在左侧点击“+ 应用 / + 网页 / + 命令”来添加步骤。步骤之间的间隔请使用“后续延迟”。"
 BASIC_EMPTY_STEPS_HINT = "请先在左侧点击“+ 应用 / + 网页”来添加步骤。"
 
-PROFESSIONAL_APP_PATH_PLACEHOLDER = "输入绝对路径，或浏览 / 按名称查找 .exe / .bat / .cmd / .ps1"
-BASIC_APP_PATH_PLACEHOLDER = "输入绝对路径，或浏览 / 按名称查找本地 .exe / .lnk"
+PROFESSIONAL_APP_PATH_PLACEHOLDER = "输入程序名后点击查找，例如 steam"
+BASIC_APP_PATH_PLACEHOLDER = "输入程序名后点击查找，例如 steam"
+PROFESSIONAL_APP_PATH_HINT = (
+    "输入程序名后点击「查找」，例如 steam。查找只会检索本机常用位置，不会扫描整个磁盘。"
+    "也可以「浏览」或直接填写绝对路径（.exe / .bat / .cmd / .ps1 / .lnk）。"
+)
+BASIC_APP_PATH_HINT = (
+    "输入程序名后点击「查找」，例如 steam。查找只会检索本机常用位置，不会扫描整个磁盘。"
+    "也可以「浏览」或直接填写本地 .exe / .lnk 路径。"
+)
 
 PROFESSIONAL_LOG_HINT = "后台 Command 的标准输出、错误和退出码集中显示在这里。"
 BASIC_LOG_HINT = "应用和网页步骤的运行结果会显示在这里。"
@@ -78,6 +86,10 @@ def empty_steps_hint() -> str:
 
 def application_path_placeholder() -> str:
     return BASIC_APP_PATH_PLACEHOLDER if is_basic_edition_active() else PROFESSIONAL_APP_PATH_PLACEHOLDER
+
+
+def application_path_hint() -> str:
+    return BASIC_APP_PATH_HINT if is_basic_edition_active() else PROFESSIONAL_APP_PATH_HINT
 
 
 def application_lookup_suffixes() -> tuple[str, ...]:

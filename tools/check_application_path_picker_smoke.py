@@ -22,7 +22,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QFileDialog  # noqa: E402
 
 from editor.edition_ui import (  # noqa: E402
+    BASIC_APP_PATH_HINT,
     BASIC_APP_PATH_PLACEHOLDER,
+    PROFESSIONAL_APP_PATH_HINT,
     PROFESSIONAL_APP_PATH_PLACEHOLDER,
     application_file_dialog_filter,
     application_lookup_suffixes,
@@ -89,6 +91,16 @@ def check_shared_controls(window: MainWindow, *, basic: bool) -> None:
     require(window.app_path_in.isVisible(), "path field should stay visible once an App step is selected")
     expected = BASIC_APP_PATH_PLACEHOLDER if basic else PROFESSIONAL_APP_PATH_PLACEHOLDER
     require(window.app_path_in.placeholderText() == expected, "path placeholder drifted")
+    expected_hint = BASIC_APP_PATH_HINT if basic else PROFESSIONAL_APP_PATH_HINT
+    require(hasattr(window, "app_path_hint"), "path hint label is missing")
+    require(window.app_path_hint.isVisible(), "path hint should stay visible once an App step is selected")
+    require(window.app_path_hint.text() == expected_hint, "path hint drifted")
+    path_layout = window.btn_find_app_path.parentWidget().layout()
+    require(path_layout is not None, "path button row is missing")
+    require(
+        path_layout.indexOf(window.btn_find_app_path) < path_layout.indexOf(window.btn_browse_app_path),
+        "Find should appear before Browse in the path row",
+    )
     suffixes = application_lookup_suffixes()
     require(
         suffixes == (BASIC_LOOKUP_SUFFIXES if basic else PROFESSIONAL_LOOKUP_SUFFIXES),
@@ -215,6 +227,53 @@ def check_find_ambiguous_picker(window: MainWindow) -> None:
     require(window.app_path_in.text() == "demo", "cancelled chooser must not invent a path")
 
 
+def check_enter_triggers_find(window: MainWindow) -> None:
+    _select_app_step(window)
+    found_path = r"C:\Program Files (x86)\Steam\steam.exe"
+    window.app_path_in.setText("steam")
+    calls: list[str] = []
+
+    def unique_lookup(keyword: str, **_kwargs: object) -> ApplicationLookupResult:
+        calls.append(keyword)
+        match = ApplicationLookupMatch(found_path, "Steam", SOURCE_APP_PATHS, "App Paths")
+        return ApplicationLookupResult("steam", STATUS_FOUND, (match,), f"已找到 Steam：{found_path}")
+
+    window.application_lookup = unique_lookup
+    window.app_path_in.returnPressed.emit()
+    QApplication.processEvents()
+    require(calls == ["steam"], "Enter in the path field should run an explicit Find")
+    require(window.app_path_in.text() == found_path, "Enter Find did not fill the absolute path")
+
+
+def check_add_app_creates_draft(window: MainWindow) -> None:
+    before = len(window.current_plan.steps) if window.current_plan is not None else 0
+    calls: list[object] = []
+    old_dialog = QFileDialog.getOpenFileName
+
+    def fake_dialog(*args: object, **kwargs: object) -> tuple[str, str]:
+        calls.append((args, kwargs))
+        return r"C:\ShouldNotOpen\demo.exe", "Applications"
+
+    QFileDialog.getOpenFileName = staticmethod(fake_dialog)  # type: ignore[method-assign]
+    try:
+        window.btn_add_app.click()
+        QApplication.processEvents()
+    finally:
+        QFileDialog.getOpenFileName = old_dialog  # type: ignore[method-assign]
+    require(calls == [], "adding an Application step must not force the file dialog")
+    require(window.current_plan is not None, "adding an Application step lost the plan")
+    require(len(window.current_plan.steps) == before + 1, "adding an Application step did not append a draft")
+    step = window.current_plan.steps[-1]
+    require(isinstance(step, AppStep), "draft step was not an Application step")
+    require(step.path == "", "new Application step should start with a blank path")
+    require(window.app_path_in.text() == "", "path field should stay empty for a new draft")
+    require(window.app_path_in.hasFocus(), "new Application step should focus the path field")
+    require(
+        window.btn_find_app_path.isVisible() and window.btn_browse_app_path.isVisible(),
+        "draft inspector lost Find/Browse",
+    )
+
+
 def main() -> int:
     app = QApplication.instance() or QApplication([])
     previous = set_process_edition_context(EditionContext())
@@ -229,6 +288,8 @@ def main() -> int:
         check_browse_sets_path(professional)
         check_find_unique_and_not_found(professional)
         check_find_ambiguous_picker(professional)
+        check_enter_triggers_find(professional)
+        check_add_app_creates_draft(professional)
 
         os.environ[APP_DATA_ENV] = str(_temp_data / "basic")
         basic = _build_window(PROJECT_ROOT, basic=True)
@@ -236,10 +297,11 @@ def main() -> int:
         check_shared_controls(basic, basic=True)
         _select_app_step(basic, path=r"C:\Games\steam.exe")
         check_browse_sets_path(basic)
+        check_add_app_creates_draft(basic)
         require(professional.btn_find_app_path.isVisible(), "creating a Basic window changed Professional controls")
         print("application path picker smoke ok")
         print("editions=professional,basic")
-        print("cases=placeholder,type,browse,unique-find,not-found,ambiguous,cancel")
+        print("cases=placeholder,hint,type,browse,unique-find,not-found,ambiguous,cancel,enter-find,add-draft")
         return 0
     finally:
         for window in windows:
