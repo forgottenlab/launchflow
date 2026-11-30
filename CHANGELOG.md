@@ -7,12 +7,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+---
+
+## [0.2.0-beta.1] - 2026-11-30
+
 ### Changed / 变更
 - “+ 应用”改为先添加空白步骤并聚焦路径输入框，不再强制打开文件对话框。路径区用更明确的提示、占位符和「查找」在前的按钮顺序强调按名称查找；在路径框按 Enter 也会触发查找，但输入过程中不会自动改写路径。保存、试运行和导出仍要求填写有效绝对路径。
 - Professional 工作台不再提供“+ 等待”按钮。等待步骤仍可加载、编辑和运行；步骤之间的间隔请使用各步骤的“后续延迟(秒)”。
 - 从 Professional 导出的独立启动器在执行命令步骤时会弹出可交互的控制台窗口（`CREATE_NEW_CONSOLE` 并继承标准输入输出），便于查看输出和交互。编辑器内试运行仍将输出捕获到日志面板。短命令结束时控制台可能很快关闭。
 
 ### Fixed / 修复
+- 编辑器发布打包现在通过 `tools/pyinstaller_hooks/hook-PySide6.py` 从当前导入的 PySide6 收集 Qt 平台插件。这样在解释器旁存在指向另一套 Qt 的 `qt6.conf` 时，冻结后的 Basic 窗口仍能启动，而不会改动 Conda 或用户环境。
 - `tools/check_app_paths_smoke.py` 在干净工作树（没有 gitignored 的 `data/app_templates.json`）上也能运行，并继续证明测试不会改写源码树中的数据文件。
 - 导入 `shared.platform.shortcuts` 不再连带加载 `shared.models`，恢复快捷键策略的隔离约定。`shared.basic_policy` 改为在需要时再导入 Plan。
 - 当日志抽屉被拖到最小高度时，“运行与输出日志”标题不再与状态文本重叠，“恢复高度”按钮保持完整可见且可点击。最小高度以标题行为准，不再被日志正文的最小高度挤扁。
@@ -20,9 +25,10 @@ All notable changes to this project will be documented in this file.
 - 修复 Professional“执行命令”多行输入框在获得焦点时出现模糊/双层蓝框的问题（去掉 QTextEdit 原生边框，只保留样式表描边）。
 
 ### Added / 新增
+- 首次公开发布 LaunchFlow Basic 的 Windows x86_64 Beta 安装包：`LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 与 `SHA256.txt`。该包免费、无需激活，不是稳定版，也不是跨平台生产发布，并且不包含 Professional 构建。应用内部版本同步为 `0.2.0-beta.1`。先前的 `v0.1.0-beta` 与 `v0.1.0-beta.2` 预发布保持不变。构建命令为 `python tools/build_editor_release.py --edition basic --non-interactive`，再用 `python tools/package_basic_public_release.py` 生成公开资产名和校验文件；`python tools/validate_basic_release_smoke.py` 用于验证该 Basic 发布包。
 - Professional 命令步骤在输入时提供建议：输入前缀（例如 p / py）可提示 python 等常用命令，输入 - 后提示该命令的常用参数。建议以弹出列表显示，只有选中后才会写入，不会在每次按键时自动改写命令。建议来自一组常用 Windows / 开发命令，并可用 PATH 中的可执行文件名作补充，不会扫描整个磁盘。Basic 仍不提供命令步骤。
 - 应用步骤的程序路径现支持三种设置方式：直接输入绝对路径、浏览选择程序，以及按名称在本机查找（例如输入 steam）。查找使用注册表 App Paths / 卸载项、开始菜单与桌面快捷方式、常见安装目录和 Steam 等已知布局，不递归扫描整个磁盘；唯一结果直接填入已有绝对路径，多个匹配由用户选择，找不到则明确提示。Professional 与 Basic 共用该能力，Basic 仍只接受本地 .exe / .lnk。
-- 落地双版本架构 Phase 0–2：同一产品提供独立分发的 Professional 与 Basic 入口，二者都可以导出独立 exe。Professional / 默认入口仍是 `python -m editor.main` 与 `LaunchFlow.exe`，保留 Command、Wait、高级 Application 配置、离线许可以及不变的 `EMBEDDED_TEMPLATE`，数据位于 `%LOCALAPPDATA%\LaunchFlow`。Basic 入口为 `python -m editor.main_basic` 与 `LaunchFlow-Basic.exe`，启动时不要求激活，数据位于 `%LOCALAPPDATA%\LaunchFlow-Basic`，工作台与受限运行器只接受本地 EXE / 经校验的本地 EXE 快捷方式 / http(s) URL，并固定 1 秒间隔。默认未设置的 edition context 仍走 Professional / 单一产品路径。这是仓库内实现，不是新的公开 Basic 安装包或 GitHub Release；最近的公开检查点仍是 `v0.1.0-beta.2`。Professional 导出授权（直接调用 `build_single_file_exe()` 是否应再次检查许可证）仍待单独审计。说明见 `docs/architecture.md` 第 29 节与 `docs/dual-edition-phase2-launch-isolation.md`。
+- 落地双版本架构 Phase 0–2：同一产品提供独立分发的 Professional 与 Basic 入口，二者都可以导出独立 exe。Professional / 默认入口仍是 `python -m editor.main` 与 `LaunchFlow.exe`，保留 Command、Wait、高级 Application 配置、离线许可以及不变的 `EMBEDDED_TEMPLATE`，数据位于 `%LOCALAPPDATA%\LaunchFlow`。Basic 入口为 `python -m editor.main_basic` 与 `LaunchFlow-Basic.exe`，启动时不要求激活，数据位于 `%LOCALAPPDATA%\LaunchFlow-Basic`，工作台与受限运行器只接受本地 EXE / 经校验的本地 EXE 快捷方式 / http(s) URL，并固定 1 秒间隔。默认未设置的 edition context 仍走 Professional / 单一产品路径。本版本另将 Basic 编辑器作为公开 Beta 安装包发布，见本栏第一条。Professional 导出授权（直接调用 `build_single_file_exe()` 是否应再次检查许可证）仍待单独审计。说明见 `docs/architecture.md` 第 29 节与 `docs/dual-edition-phase2-launch-isolation.md`。
 - 冻结 Phase 2a1/2a2 首个成功的 macOS arm64 自动化基线：GitHub-hosted Apple Silicon Run #4（`31788202143`，`c96ff2cfbd56b9a2c09ccc7746cc355540af813a`）通过 source/import、Qt offscreen MainWindow、synthetic plan/runtime、平台耦合与文档门禁，在目标 runner 上成功生成并静态检查 unsigned non-production `LaunchFlow.app`，随后上传经过敏感扫描的实验 evidence artifact。bundle process 未启动：launch-boundary probe 因缺少获批的 identity-free ready marker 按设计报告 `BLOCKED`，且未读取 identity、未生成 request；没有 Developer ID、notarization 或 production Release，macOS arm64 仍不是受支持的公开发布平台。
 - 完成 Phase 1m admin issuance security readiness（`docs/admin-issuance-security-readiness.md`）：冻结默认 inspect-only、显式 `legacy-lflic-1`/`versioned-lflic-2`、管理员 AuthorizationRecord 权威边界、stdlib SQLite 原子 replay claim、metadata-only trusted signing-key/policy registry、masked append-only audit、跨数据库/文件系统 staged recovery 以及 Phase 1n/1o/1p/1q 独立切片；production admin/licensing、签名、replay registry、LFLIC2 issuance、迁移和 HWID v2 均未实施。
 - 完成 Phase 1l versioned request/license container design freeze：唯一推荐 `LFREQ2`/`lfreq-2` 与 `LFLIC2`/`lflic-2`，冻结 strict Base64URL、canonical UTF-8 JSON、prefix/schema/signing bytes、未经认证的 request/admin-side replay state 边界、精确 trusted algorithm/key registry、全部 signed non-identity policy 先于单次 identity 读取、兼容/降级/reissue/rollback 矩阵及纯 synthetic smoke；production parser/schema/RSA/HWID v2/replay registry/迁移均未实施。

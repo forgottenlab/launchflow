@@ -30,16 +30,17 @@ import sys
 from pathlib import Path
 
 
-def run_command(command: list[str], cwd: Path | None = None) -> None:
+def run_command(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
     """
     执行外部命令，并在命令失败时抛出异常。
 
     参数：
     - command: 需要执行的命令列表；
     - cwd: 可选工作目录。
+    - env: 可选进程环境；仅作用于本次子进程。
     """
     print(f"\n[执行命令] {' '.join(command)}")
-    result = subprocess.run(command, cwd=cwd)
+    result = subprocess.run(command, cwd=cwd, env=env)
     if result.returncode != 0:
         raise RuntimeError(f"命令执行失败，退出码: {result.returncode}")
 
@@ -129,6 +130,8 @@ def build_editor_command(
         str(build_dir),
         "--paths",
         str(project_root),
+        "--additional-hooks-dir",
+        str(Path(__file__).resolve().parent / "pyinstaller_hooks"),
         str(entry_script),
     ])
     return command
@@ -196,16 +199,41 @@ def ensure_runtime_data(project_root: Path, *, entry_script: Path | None = None)
         raise FileNotFoundError("发布资源缺失: " + ", ".join(str(path) for path in missing))
 
 
+def _parse_build_args(argv: list[str]) -> tuple[str, bool]:
+    """Parse packager flags without changing the default Professional entry."""
+
+    edition = "professional"
+    non_interactive = False
+    rest = list(argv)
+    while rest:
+        if rest[0] == "--non-interactive":
+            non_interactive = True
+            rest = rest[1:]
+            continue
+        if len(rest) >= 2 and rest[0] == "--edition" and rest[1] == "basic":
+            edition = "basic"
+            rest = rest[2:]
+            continue
+        if len(rest) >= 2 and rest[0] == "--edition" and rest[1] in {"professional", "current"}:
+            edition = "professional"
+            rest = rest[2:]
+            continue
+        raise SystemExit(
+            "用法: python tools/build_editor_release.py "
+            "[--edition professional|basic] [--non-interactive]"
+        )
+    return edition, non_interactive
+
+
 def _requested_edition(argv: list[str]) -> str:
     """Keep the default build on the current Professional entry."""
 
-    if not argv:
-        return "professional"
-    if argv == ["--edition", "basic"]:
-        return "basic"
-    if argv in (["--edition", "professional"], ["--edition", "current"]):
-        return "professional"
-    raise SystemExit("用法: python tools/build_editor_release.py [--edition professional|basic]")
+    edition, _non_interactive = _parse_build_args(argv)
+    return edition
+
+
+def _should_pause_for_input(non_interactive: bool) -> bool:
+    return (not non_interactive) and sys.stdin is not None and sys.stdin.isatty()
 
 
 def main() -> None:
@@ -213,7 +241,7 @@ def main() -> None:
     打包脚本主入口。
     """
     project_root = Path(__file__).resolve().parent.parent
-    edition = _requested_edition(sys.argv[1:])
+    edition, non_interactive = _parse_build_args(sys.argv[1:])
     if edition == "basic":
         exe_name = "LaunchFlow-Basic"
         entry_script = basic_editor_entry_script(project_root)
@@ -229,6 +257,7 @@ def main() -> None:
     print(f"[项目目录] {project_root}")
     print(f"[入口] {entry_script}")
 
+    failed = False
     try:
         ensure_pyinstaller()
         clean_old_build(project_root, exe_name)
@@ -241,11 +270,15 @@ def main() -> None:
         print("=" * 60)
 
     except Exception as e:
+        failed = True
         print("\n" + "=" * 60)
         print(f"[失败] {e}")
         print("=" * 60)
 
-    input("\n按回车键退出...")
+    if _should_pause_for_input(non_interactive):
+        input("\n按回车键退出...")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

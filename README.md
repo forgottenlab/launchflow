@@ -10,7 +10,7 @@
 
 LaunchFlow 为每天都要重复执行的一组启动操作提供一个直观的桌面工作台。你不必先写批处理脚本，也不需要为某种编程语言安装专用插件；只要按顺序添加步骤、填写参数并点击运行，就能建立自己的工作环境、演示流程或交付启动器。
 
-项目当前处于 **Beta** 阶段。最新完成验证的检查点是 **`v0.1.0-beta.2`**；应用内部版本仍为 **`0.1.0-beta`**。前者用于标记本轮发布验证和归档，后者是当前程序显示与运行时使用的版本号。LaunchFlow 已通过真实 Windows 桌面交互、Release onefile、数据隔离和导出 onefile 验证，但尚未达到稳定版承诺。
+项目当前处于 **Beta** 阶段。当前公开发布的 Basic 检查点是 **`v0.2.0-beta.1`**，应用内部版本同为 **`0.2.0-beta.1`**。该 GitHub Release 只提供 Windows x86_64 的 LaunchFlow Basic 安装包，免费且无需激活；它不是稳定版，也不提供跨平台生产支持，并且不包含 Professional 构建。先前的 **`v0.1.0-beta`** 与 **`v0.1.0-beta.2`** 仍作为历史预发布保留，对应双版本架构之前的单一编辑器路径，本阶段不会修改它们。LaunchFlow 已通过真实 Windows 桌面交互、Release onefile、数据隔离和导出 onefile 验证，但尚未达到稳定版承诺。
 
 ![LaunchFlow Professional 深色工作台](docs/images/launchflow-workbench-dark.png)
 
@@ -98,12 +98,12 @@ Application 步骤用于启动外部程序，本身不等待外部程序退出�
 
 ## 🧱 两个版本
 
-仓库现在包含 Professional 与 Basic 两套实现路径，但这并不是说已经同时存在两个公开发布包。最近的公开检查点仍是 `v0.1.0-beta.2`，对应当前这条单一产品 / Professional 路径。
+当前公开下载的是 LaunchFlow Basic。Professional 仍可从源码运行或自行打包，但本阶段没有发布新的 Professional 安装包；上一个面向单一编辑器 / Professional 路径的公开检查点仍是 `v0.1.0-beta.2`。
 
 - Professional：启动 `python -m editor.main`，或打包 `LaunchFlow.exe`。它保留 Command、Wait、高级 Application 配置、现有快捷方式打开方式，以及离线许可。用户数据位于 `%LOCALAPPDATA%\LaunchFlow`。
-- Basic：启动 `python -m editor.main_basic`，或打包 `LaunchFlow-Basic.exe`。它只接受 Application 与 http/https URL，启动时不要求许可证，数据位于 `%LOCALAPPDATA%\LaunchFlow-Basic`。工作台不会提供 Command、Wait、应用启动参数或自定义间隔，导出的独立启动器也使用不含这些能力的受限运行器。
+- Basic：从 [GitHub Releases](https://github.com/forgottenlab/launchflow/releases) 下载 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe`，并用同页的 `SHA256.txt` 校验。也可以从源码启动 `python -m editor.main_basic`，或打包 `LaunchFlow-Basic.exe`。它只接受 Application 与 http/https URL，启动时不要求许可证，数据位于 `%LOCALAPPDATA%\LaunchFlow-Basic`。工作台不会提供 Command、Wait、应用启动参数或自定义间隔，导出的独立启动器也使用不含这些能力的受限运行器。
 
-开发模式分别使用 `tools/run_editor_dev.ps1`（`LaunchFlow-Dev`）和 `tools/run_editor_basic_dev.ps1`（`LaunchFlow-Basic-Dev`）。默认的 `python tools/build_editor_release.py` 仍然只打包 Professional；Basic 需要显式加上 `--edition basic`。在公开发布 Basic 之前，请不要把源码里的第二条入口当成已经上线的安装包。
+开发模式分别使用 `tools/run_editor_dev.ps1`（`LaunchFlow-Dev`）和 `tools/run_editor_basic_dev.ps1`（`LaunchFlow-Basic-Dev`）。默认的 `python tools/build_editor_release.py` 仍然只打包 Professional；Basic 需要显式加上 `--edition basic --non-interactive`。公开资产可用 `python tools/package_basic_public_release.py` 从已构建的 `LaunchFlow-Basic.exe` 生成版本化文件名和 `SHA256.txt`。
 
 ![LaunchFlow Basic 深色工作台](docs/images/launchflow-basic-workbench-dark.png)
 
@@ -128,16 +128,17 @@ Application 步骤用于启动外部程序，本身不等待外部程序退出�
 
 ### 使用发布包
 
-正式提供公开构建后，[GitHub Releases](https://github.com/forgottenlab/launchflow/releases) 页面将列出对应版本的资产与校验信息。当前项目处于 Beta 验证阶段；若页面尚未出现所需资产，请使用下面的源码方式，不要从非官方位置获取可执行文件。
+请从 [GitHub Releases](https://github.com/forgottenlab/launchflow/releases) 下载 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 与 `SHA256.txt`，并核对校验和。当前项目仍处于 Beta；该公开包仅支持 Windows x86_64，不是稳定版或跨平台生产发布。若页面尚未出现所需资产，请使用下面的源码方式，不要从非官方位置获取可执行文件。
 
-发布版的基本流程：
+Basic 发布包的基本流程：
 
-1. 把 `LaunchFlow.exe` 放入普通用户可写目录并启动。
-2. 如授权页出现，复制离线请求码并交给许可管理员签发。
-3. 导入收到的 `.lic` 文件，完成本机校验。
-4. 新建方案，依次添加步骤并填写参数。添加应用时，可按名称查找、浏览或填写路径。
-5. 先试运行，确认日志无未解决错误。
-6. 保存方案；需要交付时再执行导出。
+1. 把 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 放入普通用户可写目录并启动。
+2. 这是 LaunchFlow Basic：免费、无需激活，启动时不会出现授权页。
+3. 新建方案，添加应用或网页步骤并填写参数。添加应用时，可按名称查找、浏览或填写路径。
+4. 先试运行，确认日志无未解决错误。
+5. 保存方案；需要交付时再执行导出。
+
+若你需要先前带离线授权、并包含命令步骤的单一编辑器构建，请使用历史预发布 `v0.1.0-beta.2`，不要把本 Basic 包当成 Professional。
 
 ### 从源码运行
 
@@ -201,6 +202,7 @@ data/          源码模式使用的只读默认资源
 ```powershell
 python tools/check_readme_docs_smoke.py
 python tools/check_dual_edition_phase2_smoke.py
+python tools/validate_basic_release_smoke.py
 python tools/check_editor_gui_smoke.py
 python tools/check_step_reorder_smoke.py
 python tools/check_log_presentation_smoke.py

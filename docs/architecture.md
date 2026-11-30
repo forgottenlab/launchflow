@@ -519,7 +519,7 @@ Basic 导出启动器的日志写在 `%LOCALAPPDATA%\LaunchFlow-Basic` 下。
 
 ## 29. 双版本架构（Phase 0–2）
 
-LaunchFlow 现在是同一产品的两个独立分发版本：Basic 与 Professional。两套入口都可以导出独立 exe。这是已经落入 `main` 的仓库内实现，不是新的公开 Beta；最近的公开检查点仍是 `v0.1.0-beta.2`。默认未设置的 edition context 仍然走 Professional / 单一产品路径，没有把默认入口改成 Basic。Windows x86_64 仍是唯一受支持的 Beta 发布平台。
+LaunchFlow 现在是同一产品的两个独立分发版本：Basic 与 Professional。两套入口都可以导出独立 exe。这是已经落入 `main` 的仓库内实现。当前公开发布的 Basic 检查点是 `v0.2.0-beta.1`，对应 Windows x86_64 的 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe`；它是 Beta，不是稳定版或跨平台生产发布，也不包含 Professional 构建。先前的 `v0.1.0-beta` 与 `v0.1.0-beta.2` 历史预发布保持不变。默认未设置的 edition context 仍然走 Professional / 单一产品路径，没有把默认入口改成 Basic。Windows x86_64 仍是唯一受支持的 Beta 发布平台。
 
 更完整的合同与实现说明见 `docs/dual-edition-phase0-contract.md`、`docs/dual-edition-phase1a-basic-policy.md`、`docs/dual-edition-phase1b-windows-adapters.md` 和 `docs/dual-edition-phase2-launch-isolation.md`。面向用户的入口说明以 `README.md`、`README_EN.md`、`docs/beta-testing.md` 和 `docs/gui-smoke-checklist.md` 为准。
 
@@ -538,7 +538,7 @@ LaunchFlow 现在是同一产品的两个独立分发版本：Basic 与 Professi
 - 只接受本地 EXE、经过严格校验的指向本地 EXE 的 `.lnk`，以及 http/https URL。间隔固定为 1 秒。不提供 Command、Wait，也不提供自定义启动参数、工作目录或浏览器路径。
 - 数据目录为 `%LOCALAPPDATA%\LaunchFlow-Basic`，开发模式为 `LaunchFlow-Basic-Dev`（`tools/run_editor_basic_dev.ps1`）。
 - 工作台复用同一套 `MainWindow`，但会隐藏 Professional-only 的模板与高级应用配置；导出使用受限 Basic 运行器，不会嵌入 Command、Wait、脚本应用或未校验的快捷方式 shell-open 行为，日志写在 LaunchFlow-Basic 下。
-- 仓库中的 Basic 入口还不是已经公开发布的安装包或 GitHub Release。
+- 公开 Basic 安装包由 `python tools/build_editor_release.py --edition basic` 生成 `LaunchFlow-Basic.exe`，再用 `python tools/package_basic_public_release.py` 写出 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 与 `SHA256.txt`。Professional 在本阶段没有新的公开安装包。
 
 ### 上下文与隔离
 
