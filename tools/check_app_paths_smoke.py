@@ -41,7 +41,14 @@ def main() -> None:
     temp_root.mkdir(parents=True)
     alternate_cwd.mkdir()
 
-    protected_source_files = [PROJECT_ROOT / "data" / "app_templates.json", PROJECT_ROOT / "data" / "settings.json"]
+    tracked_settings = PROJECT_ROOT / "data" / "settings.json"
+    gitignored_templates = PROJECT_ROOT / "data" / "app_templates.json"
+    if not tracked_settings.is_file():
+        raise AssertionError(f"missing tracked source file: {tracked_settings}")
+    templates_existed = gitignored_templates.is_file()
+    protected_source_files = [tracked_settings]
+    if templates_existed:
+        protected_source_files.append(gitignored_templates)
     before_hashes = {path: _sha256(path) for path in protected_source_files}
     old_override = os.environ.get(APP_DATA_ENV)
     old_cwd = Path.cwd()
@@ -111,6 +118,10 @@ def main() -> None:
         after_hashes = {path: _sha256(path) for path in protected_source_files}
         if before_hashes != after_hashes:
             raise AssertionError("read-only source data changed")
+        if not templates_existed and gitignored_templates.exists():
+            raise AssertionError(
+                "clean-tree smoke created gitignored data/app_templates.json in the source tree"
+            )
     finally:
         reset_app_logger_for_tests()
         sys.executable = old_executable
