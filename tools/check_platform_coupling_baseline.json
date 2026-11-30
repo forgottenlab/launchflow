@@ -1671,6 +1671,36 @@
       "reason": "Windows-only API",
       "future_target": "ApplicationLookup",
       "allowed_to_remain": true
+    },
+    {
+      "fingerprint": "8405b4d63034125de62b",
+      "path": "editor/command_suggestions.py",
+      "rule_id": "WIN-ASSET-001",
+      "area": "artifacts",
+      "classification": "platform_adapter_candidate",
+      "reason": "Windows executable suffixes used to collect PATH command-name suggestions",
+      "future_target": "ApplicationLauncher or PackagingBackend",
+      "allowed_to_remain": true
+    },
+    {
+      "fingerprint": "a5b46b7c48cc0b7c0ea2",
+      "path": "editor/command_suggestions.py",
+      "rule_id": "WIN-SHELL-001",
+      "area": "command-shell",
+      "classification": "platform_adapter_candidate",
+      "reason": "Professional Command-step suggestion catalog",
+      "future_target": "CommandBackend",
+      "allowed_to_remain": true
+    },
+    {
+      "fingerprint": "56979fc800317078ce03",
+      "path": "editor/command_suggestions.py",
+      "rule_id": "WIN-SHELL-001",
+      "area": "command-shell",
+      "classification": "platform_adapter_candidate",
+      "reason": "Professional Command-step suggestion catalog",
+      "future_target": "CommandBackend",
+      "allowed_to_remain": true
     }
   ]
 }
