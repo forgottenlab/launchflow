@@ -190,13 +190,16 @@ def main() -> int:
 
         old_worker = main_window_module.BuildWorker
         old_dialog = QFileDialog.getSaveFileName
+        old_recheck = main_window_module.recheck_professional_export_license
         main_window_module.BuildWorker = FakeBuildWorker
         QFileDialog.getSaveFileName = lambda *_args, **_kwargs: (str(TEMP / "ordered.exe"), "")
+        main_window_module.recheck_professional_export_license = lambda _root: None
         try:
             window._on_export_exe()
         finally:
             main_window_module.BuildWorker = old_worker
             QFileDialog.getSaveFileName = old_dialog
+            main_window_module.recheck_professional_export_license = old_recheck
         exported = captured["plan"]
         require(captured.get("started") is True, "export worker did not start")
         require([step.name for step in exported.steps] == names(window), "export worker received stale order")

@@ -225,7 +225,7 @@ Professional 与 Basic 共用 `MainWindow`；Basic 只按版本隐藏或拒绝 P
 - 发布版编辑器内导出依赖目标机器存在可用的 PyInstaller 构建器
 - 便于分发与使用
 
-Professional 与 Basic 都可以导出独立 exe。上面关于 `.bat` / `.cmd` / `.ps1` 随包携带以及既有 `.lnk` 处理的说明，描述的是 Professional 不变的 `EMBEDDED_TEMPLATE`。Basic 使用受限运行器：只打包本地 `.exe`，并把经过校验的 `.lnk` 解析为本地 exe 进程启动，不会嵌入 Command、Wait、脚本应用或未校验的快捷方式 shell-open 行为。编辑器启动时会检查 Professional 许可证，但 `build_single_file_exe()` 仍可在不再次检查许可证的情况下被直接调用；是否应补上导出授权闸门仍是未决问题，不能把导出 exe 写成 Professional 独有能力。
+Professional 与 Basic 都可以导出独立 exe。上面关于 `.bat` / `.cmd` / `.ps1` 随包携带以及既有 `.lnk` 处理的说明，描述的是 Professional 不变的 `EMBEDDED_TEMPLATE`。Basic 使用受限运行器：只打包本地 `.exe`，并把经过校验的 `.lnk` 解析为本地 exe 进程启动，不会嵌入 Command、Wait、脚本应用或未校验的快捷方式 shell-open 行为。Professional 工作台在选择输出路径并开始打包前，会再次调用现有的 `LicenseManager.validate_current_license()`：许可有效时不增加额外提示，流程与原来的成功导出相同；许可缺失、无效、过期或不匹配时显示警告并中止导出。Basic 导出不检查许可。底层 `build_single_file_exe()` 仍不读取许可证，以免测试与 Basic 打包路径需要跳过许可的后门。导出 exe 不是 Professional 独有能力。
 
 ---
 
@@ -529,7 +529,7 @@ LaunchFlow 现在是同一产品的两个独立分发版本：Basic 与 Professi
 - 保留 Command、Wait、应用启动参数、自定义延迟以及现有快捷方式打开方式；工作台界面保持原样。
 - 启动时检查离线许可；数据目录为 `%LOCALAPPDATA%\LaunchFlow`，开发模式为 `LaunchFlow-Dev`（`tools/run_editor_dev.ps1`）。
 - Professional 导出继续使用既有 `EMBEDDED_TEMPLATE`，其内容保持不变。
-- 编辑器启动时会检查许可证，但 `build_single_file_exe()` 仍可在不再次检查许可证的情况下被直接调用。Professional 导出授权审计仍是未决问题，本文不把“打包时的许可证闸门”写成既定行为，也不把导出 exe 写成 Professional 独有能力。
+- 工作台导出前会再做一次无感许可复核：许可有效时不额外提示，许可缺失、无效、过期或不匹配时警告并中止导出。底层 `build_single_file_exe()` 仍不读取许可证。导出 exe 不是 Professional 独有能力。
 
 ### Basic
 
@@ -537,7 +537,7 @@ LaunchFlow 现在是同一产品的两个独立分发版本：Basic 与 Professi
 - 免费，启动时不要求激活；不运行面向 Professional 数据的旧版迁移，也不探测或回退到 Professional 数据目录。
 - 只接受本地 EXE、经过严格校验的指向本地 EXE 的 `.lnk`，以及 http/https URL。间隔固定为 1 秒。不提供 Command、Wait，也不提供自定义启动参数、工作目录或浏览器路径。
 - 数据目录为 `%LOCALAPPDATA%\LaunchFlow-Basic`，开发模式为 `LaunchFlow-Basic-Dev`（`tools/run_editor_basic_dev.ps1`）。
-- 工作台复用同一套 `MainWindow`，但会隐藏 Professional-only 的模板与高级应用配置；导出使用受限 Basic 运行器，不会嵌入 Command、Wait、脚本应用或未校验的快捷方式 shell-open 行为，日志写在 LaunchFlow-Basic 下。
+- 工作台复用同一套 `MainWindow`，但会隐藏 Professional-only 的模板与高级应用配置；导出使用受限 Basic 运行器，不会嵌入 Command、Wait、脚本应用或未校验的快捷方式 shell-open 行为，也不检查许可，日志写在 LaunchFlow-Basic 下。
 - 公开 Basic 安装包由 `python tools/build_editor_release.py --edition basic` 生成 `LaunchFlow-Basic.exe`，再用 `python tools/package_basic_public_release.py` 写出 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 与 `SHA256.txt`。Professional 在本阶段没有新的公开安装包。
 
 ### 上下文与隔离

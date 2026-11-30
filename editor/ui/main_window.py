@@ -132,6 +132,7 @@ from editor.edition_ui import (
 )
 from editor.ui.command_completer import CommandFieldCompleter
 from editor.services.plan_service import PlanService
+from licensing.export_authorization import recheck_professional_export_license
 from shared.platform.application_lookup import (
     ApplicationLookupMatch,
     lookup_windows_application,
@@ -4125,12 +4126,19 @@ class MainWindow(QMainWindow):
         将当前方案导出为独立 exe。
 
         说明：
+        - Professional 在选择输出路径前会再次校验本地许可；许可有效时不额外提示，许可无效时中止导出；
+        - Basic 导出不检查许可；
         - 开发版优先使用当前 Python 环境中的 PyInstaller；
         - 发布版会尝试使用系统 PATH 中的 pyinstaller 或 python -m PyInstaller。
         """
         preparation = self._prepare_plan_for_execution("导出")
         if not preparation.success or preparation.snapshot is None:
             self._error("无法导出", preparation.error)
+            return
+
+        license_result = recheck_professional_export_license(self.project_root)
+        if license_result is not None and not license_result.is_valid:
+            self._error("无法导出", f"当前授权无效：\n{license_result.message}")
             return
 
         plan_snapshot = preparation.snapshot
