@@ -114,7 +114,10 @@ from shared.app_logging import get_app_logger
 from shared.app_icon import apply_window_icon, load_app_icon
 from shared.diagnostics import collect_diagnostics, open_logs_directory
 from shared.platform.shortcuts import get_shortcut_policy
+from editor.command_suggestions import canonical_command_name, first_command_token
 from editor.edition_ui import (
+    PROFESSIONAL_COMMAND_HINT,
+    PROFESSIONAL_COMMAND_PLACEHOLDER,
     application_file_dialog_filter,
     application_lookup_suffixes,
     application_path_hint,
@@ -127,6 +130,7 @@ from editor.edition_ui import (
     visible_editor_step_types,
     workbench_title,
 )
+from editor.ui.command_completer import CommandFieldCompleter
 from editor.services.plan_service import PlanService
 from shared.platform.application_lookup import (
     ApplicationLookupMatch,
@@ -2351,6 +2355,8 @@ class MainWindow(QMainWindow):
         self.empty_steps_subtitle.setText(empty_steps_hint())
         self.app_path_in.setPlaceholderText(application_path_placeholder())
         self.app_path_hint.setText(application_path_hint())
+        self.cmd_in.setPlaceholderText(PROFESSIONAL_COMMAND_PLACEHOLDER)
+        self.cmd_hint.setText(PROFESSIONAL_COMMAND_HINT)
         self.log_hint.setText(log_hint_text())
 
     def _build_menu_bar(self) -> QMenuBar:
@@ -2493,14 +2499,33 @@ class MainWindow(QMainWindow):
         self.cmd_in.setFrameShape(QFrame.Shape.NoFrame)
         self.cmd_in.setFrameShadow(QFrame.Shadow.Plain)
         self.cmd_in.setMaximumHeight(120)
+        self.cmd_in.setPlaceholderText(PROFESSIONAL_COMMAND_PLACEHOLDER)
+        self.cmd_in.setToolTip("输入命令前缀可查看建议，例如 py；输入 - 后查看常用参数。选中建议后才会写入。")
+        self.cmd_hint = self._make_label(PROFESSIONAL_COMMAND_HINT, "panel_hint")
+        self.cmd_hint.setObjectName("CommandHint")
+        self.cmd_hint.setWordWrap(True)
+        command_column = QWidget()
+        command_column_layout = QVBoxLayout(command_column)
+        command_column_layout.setContentsMargins(0, 0, 0, 0)
+        command_column_layout.setSpacing(6)
+        command_column_layout.addWidget(self.cmd_in)
+        command_column_layout.addWidget(self.cmd_hint)
         self.cmd_shell_in = ThemedComboBox()
         self.cmd_shell_in.addItems(["cmd", "powershell"])
         self.cmd_delay_in = ThemedDoubleSpinBox()
         self._configure_seconds_spinbox(self.cmd_delay_in)
         cmd_form.addRow("步骤名称", self.cmd_name_in)
-        cmd_form.addRow("执行命令", self.cmd_in)
+        cmd_form.addRow("执行命令", command_column)
         cmd_form.addRow("Shell 类型", self.cmd_shell_in)
         cmd_form.addRow("后续延迟(秒)", self.cmd_delay_in)
+        self.command_completer = None
+        if shows_professional_editor_controls():
+            self.command_completer = CommandFieldCompleter(
+                self.cmd_in,
+                extra_commands_provider=self._command_step_names,
+                is_dark_provider=lambda: self.is_dark_theme,
+                busy_provider=lambda: self.loading_editor or self._loading_plan,
+            )
         self.editor_stack.addWidget(self.page_cmd)
 
         self.page_wait = QWidget()
@@ -2855,6 +2880,20 @@ class MainWindow(QMainWindow):
             widget.setProperty("darkTheme", self.is_dark_theme)
             widget.update()
         self._schedule_log_toolbar_update()
+        if self.command_completer is not None:
+            self.command_completer.apply_theme()
+
+    def _command_step_names(self) -> tuple[str, ...]:
+        """Return first-token command names already present in the plan."""
+
+        names: list[str] = []
+        for step in self.current_plan.steps:
+            if not isinstance(step, CommandStep):
+                continue
+            name = canonical_command_name(first_command_token(step.command, 0))
+            if name:
+                names.append(name)
+        return tuple(names)
 
     def _toggle_theme(self) -> None:
         """

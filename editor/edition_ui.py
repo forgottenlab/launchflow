@@ -43,6 +43,12 @@ BASIC_APP_PATH_HINT = (
     "也可以「浏览」或直接填写本地 .exe / .lnk 路径。"
 )
 
+PROFESSIONAL_COMMAND_PLACEHOLDER = "输入命令前缀查看建议，例如 py"
+PROFESSIONAL_COMMAND_HINT = (
+    "输入前缀即可看到建议，例如 p 或 py 会提示 python。输入 - 后会提示该命令的常用参数。"
+    "选中建议后才会写入，输入过程中不会自动改写命令。"
+)
+
 PROFESSIONAL_LOG_HINT = "后台 Command 的标准输出、错误和退出码集中显示在这里。"
 BASIC_LOG_HINT = "应用和网页步骤的运行结果会显示在这里。"
 
