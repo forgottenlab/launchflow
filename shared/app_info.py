@@ -16,7 +16,7 @@ app_info.py
 """
 
 APP_NAME = "LaunchFlow"
-APP_VERSION = "0.1.0-beta"
+APP_VERSION = "0.2.0-beta.1"
 APP_AUTHOR = "你的名字"
 APP_EMAIL = "wangheran55@gmail.com"
 APP_REPOSITORY = ""
