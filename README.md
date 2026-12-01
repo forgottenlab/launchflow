@@ -124,6 +124,8 @@ Application 步骤用于启动外部程序，本身不等待外部程序退出�
 
 因此，导出前应先在编辑器内试运行；导出后应在干净的 Windows 测试目录中再次运行生成的 EXE，并确认它没有在自身目录旁产生意外数据。向他人分发前，还应检查第三方软件的许可条款。
 
+Professional 工作台在选择输出路径并开始打包前，会再次校验本地离线许可。许可有效时不会因为这次复核再弹出确认或提示，流程与原来的成功导出相同；许可缺失、无效、过期或不匹配时会提示并中止导出。Basic 导出不检查许可。
+
 ## ⚡ 快速开始
 
 ### 使用发布包
@@ -202,6 +204,7 @@ data/          源码模式使用的只读默认资源
 ```powershell
 python tools/check_readme_docs_smoke.py
 python tools/check_dual_edition_phase2_smoke.py
+python tools/check_export_license_recheck_smoke.py
 python tools/validate_basic_release_smoke.py
 python tools/check_editor_gui_smoke.py
 python tools/check_step_reorder_smoke.py

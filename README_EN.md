@@ -124,6 +124,8 @@ The result is a Windows onefile launcher created for the current plan. It contai
 
 Always test the plan in the editor before export. Then run the generated EXE again from a clean Windows test directory and verify that it does not leave unexpected runtime data beside itself. Review the distribution terms of every third-party application before sharing a bundled launcher.
 
+The Professional workbench re-checks the local offline license before the export file dialog and packaging start. If the license is valid, export continues exactly as a successful export does today, with no extra confirmation for the check. If the license is missing, invalid, expired, or bound to another machine, LaunchFlow shows a warning and does not complete the export. Basic export does not check a license.
+
 ## ⚡ Quick Start
 
 ### Using a packaged build
@@ -202,6 +204,7 @@ The repository provides independent smoke scripts that can be run directly on Wi
 ```powershell
 python tools/check_readme_docs_smoke.py
 python tools/check_dual_edition_phase2_smoke.py
+python tools/check_export_license_recheck_smoke.py
 python tools/validate_basic_release_smoke.py
 python tools/check_editor_gui_smoke.py
 python tools/check_step_reorder_smoke.py

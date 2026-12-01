@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed / 变更
+- Professional 工作台在选择导出路径并开始打包前，会再次校验本地离线许可。许可有效时不增加额外确认或提示，导出流程与原来的成功导出相同；许可缺失、无效、过期或不匹配时会显示警告并中止导出。Basic 导出仍不检查许可。底层 `build_single_file_exe()` 也不读取许可证。
+
 ---
 
 ## [0.2.0-beta.1] - 2026-11-30

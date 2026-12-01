@@ -157,6 +157,12 @@ Phase 2 没有新增核心包中的 Windows API 调用。Basic 入口复用已�
 
 ---
 
+## 10. 后续状态（导出授权）
+
+在后续独立阶段中，Professional 工作台导出（`MainWindow._on_export_exe`）会在选择输出路径并开始打包前，再次调用现有的 `LicenseManager.validate_current_license()`。许可有效时不增加额外提示；许可缺失、无效、过期或不匹配时显示警告并中止导出。Basic 导出不检查许可。底层 `build_single_file_exe()` 仍不读取许可证，以免测试与 Basic 打包路径需要跳过许可的后门。本节不改写上文 Phase 2 当时的历史结论。
+
+---
+
 ## English Summary
 
 Phase 2 adds an explicit Basic launch entry, LaunchFlow-Basic data isolation, a restricted Basic export runner, and Basic workbench trimming, while leaving the current product entry on the Professional path. `python -m editor.main` / `LaunchFlow.exe` still uses `%LOCALAPPDATA%\LaunchFlow`, keeps offline licensing, and shows the full existing UI, including Command, Wait, application arguments, and custom delays. `python -m editor.main_basic` / the `LaunchFlow-Basic.exe` packaging target sets process-wide Basic context first, skips license and legacy migration, refuses to read or fall back to Professional data, and hides Professional-only templates and advanced App controls. The Professional `EMBEDDED_TEMPLATE` is unchanged; Basic export uses a separate runner that cannot embed Command, Wait, script apps, or unvalidated shortcut shell-open behavior, and writes logs under LaunchFlow-Basic. The Basic runner, Basic dev script, packable-suffix checks, and split packaging headings were reviewed and recorded in `tools/check_platform_coupling_baseline.json` as `allowed_windows_boundary`, and the stale `print("开始打包 LaunchFlow.exe")` baseline entry was removed so `macos_ci_report.py coupling` can pass with `new=0`, `new_core=0`, and `stale_baseline=0`. This is an in-repo implementation, not a new public Beta release; `v0.1.0-beta.2` remains the latest published artifact. `docs/architecture.md` and `CHANGELOG.md` still need a later pass after local edits settle.

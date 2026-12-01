@@ -357,14 +357,17 @@ def behavior_contract(window: MainWindow) -> None:
     export_path = TEMP / "inert-output.exe"
     old_build_worker = main_window_module.BuildWorker
     old_dialog = QFileDialog.getSaveFileName
+    old_recheck = main_window_module.recheck_professional_export_license
     main_window_module.BuildWorker = FakeBuildWorker  # type: ignore[assignment]
     QFileDialog.getSaveFileName = lambda *_args, **_kwargs: (str(export_path), "")
+    main_window_module.recheck_professional_export_license = lambda _root: None
     try:
         window.cmd_in.setPlainText("latest export draft")
         window.action_export_exe.trigger()
     finally:
         main_window_module.BuildWorker = old_build_worker
         QFileDialog.getSaveFileName = old_dialog
+        main_window_module.recheck_professional_export_license = old_recheck
         if window.progress_dialog is not None:
             window.progress_dialog.close()
             window.progress_dialog = None
