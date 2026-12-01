@@ -2,9 +2,10 @@
 
 ## Status
 
-Phase 2a1/2a2 status is **experimental macOS arm64 CI evidence recorded**.
+Phase 2a1 status is **macOS arm64 CI bootstrap prepared**. The public
+support target remains **Planned / Experimental preparation**.
 GitHub-hosted Apple Silicon Run #4 (`31788202143`) is the documented first
-successful experimental baseline. The target remains experimental, not a
+successful experimental baseline. The workflow remains experimental, not a
 supported public release platform. Windows x86_64 is still the only supported
 public Beta target, and no result from this workflow changes that support
 boundary by itself. Bundle launch remains `BLOCKED`.
