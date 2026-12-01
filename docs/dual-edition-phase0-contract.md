@@ -422,3 +422,15 @@ Phase 1a 将 Basic 方案校验提升为 `shared/basic_policy.py` 中可复用�
 - Basic 数据根现为 LaunchFlow-Basic；该路径不得回退到 Professional 数据目录，也不得探测或迁移 Professional 数据。
 - Professional EMBEDDED_TEMPLATE 保持不变；Basic 使用独立的受限运行器模板。
 - Professional 导出授权仍待后续单独审计。
+
+---
+
+## 附录：导出授权后续状态（2026-12-01，Asia/Shanghai）
+
+本附录记录后续独立阶段的实现结论，不改写上文 Phase 0/1/2 当时的历史结论与未决问题原文。
+
+- Professional 工作台导出（`MainWindow._on_export_exe`）在选择输出路径并开始打包前，会再次调用现有的 `LicenseManager.validate_current_license()`（经 `licensing/export_authorization.py` 的 `recheck_professional_export_license()`）。许可有效时不增加额外确认或提示，导出流程与原来的成功导出相同；许可缺失、无效、过期或不匹配时通过 `MainWindow._error("无法导出", ...)` 显示警告，并在打开保存对话框之前中止导出。
+- 这回答了第 7 节问题 6：工作台在导出点重新校验许可证，而不仅仅依赖启动时已经进入 `MainWindow`；现有成功激活用户在许可仍有效时不会看到额外提示。
+- Basic 导出不检查许可，也不探测许可文件或硬件身份。
+- 底层 `build_single_file_exe()` 仍不读取许可证，以免测试与 Basic 打包路径需要跳过许可的后门。
+- 本阶段没有修改许可证格式、签名、HWID 采集，也没有改动已发布的 `v0.2.0-beta.1`。
