@@ -2,10 +2,13 @@
 
 ## Status
 
-Phase 2a1 status is **macOS arm64 CI bootstrap prepared**. The target remains
-**Planned / Experimental preparation**. Windows x86_64 is still the only
-supported Beta target, and no result from this workflow changes the public
-support matrix by itself.
+Phase 2a1 status is **macOS arm64 CI bootstrap prepared**. The public
+support target remains **Planned / Experimental preparation**.
+GitHub-hosted Apple Silicon Run #4 (`31788202143`) is the documented first
+successful experimental baseline. The workflow remains experimental, not a
+supported public release platform. Windows x86_64 is still the only supported
+public Beta target, and no result from this workflow changes that support
+boundary by itself. Bundle launch remains `BLOCKED`.
 
 The workflow is intentionally manual/branch-validation infrastructure. It is
 not a release workflow and does not publish a GitHub Release.
@@ -163,9 +166,11 @@ I/O, an offscreen MainWindow render, a target-host PyInstaller bundle, selected
 Info.plist values, and arm64 Mach-O presence. Failures provide concrete evidence
 for the next scoped change.
 
-Before the first real workflow run, this repository only proves that the CI
-bootstrap and its Windows-side static checks are prepared. It must not say the
-macOS arm64 CI passed.
+Run #4 (`31788202143`) may be described as the documented experimental CI
+baseline for the layers listed in `docs/architecture.md` section 28. That is
+not a claim that macOS is a supported public release platform, a stable
+product, or cross-platform production support. Bundle launch remains
+`BLOCKED`; frozen process startup and physical Mac UX are not yet proven.
 
 ## What CI cannot prove
 
@@ -197,7 +202,8 @@ explicit release authorization. Phase 2a1 performs none of them.
 
 ## Next step
 
-The next task is to review these uncommitted files, commit the workflow through
-the normal repository process, observe the first real GitHub Actions run, and
-triage only the evidence it produces. A later task may address a proven blocker;
-it must not silently turn experimental CI into a support or release claim.
+The workflow is already on `main`, and Run #4 is the documented experimental
+baseline. The next authorized step remains a Phase 2b identity-free frozen
+startup probe readiness or design review. A later task may address a proven
+blocker; it must not silently turn experimental CI into a support or release
+claim, and it must not implement a licensing bypass.

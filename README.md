@@ -100,7 +100,7 @@ Application 步骤用于启动外部程序，本身不等待外部程序退出�
 
 当前公开下载同时提供 LaunchFlow Basic 与 LaunchFlow Professional，二者共享检查点 `v0.2.0-beta.1`。请用同页的 `SHA256.txt` 校验对应安装包；不要把历史预发布 `v0.1.0-beta.2` 的资产当成这一检查点的新安装包。
 
-- Professional：从 [GitHub Releases](https://github.com/forgottenlab/launchflow/releases) 下载 `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`，并用同页的 `SHA256.txt` 校验。也可以从源码启动 `python -m editor.main`，或打包 `LaunchFlow.exe`。它保留 Command、Wait、高级 Application 配置、现有快捷方式打开方式，以及离线许可。用户数据位于 `%LOCALAPPDATA%\LaunchFlow`。
+- Professional：从 [GitHub Release v0.2.0-beta.1](https://github.com/forgottenlab/launchflow/releases/tag/v0.2.0-beta.1) 下载 `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`，并用同页的 `SHA256.txt` 校验。也可以从源码启动 `python -m editor.main`，或打包 `LaunchFlow.exe`。它保留 Command、Wait、高级 Application 配置、现有快捷方式打开方式，以及离线许可。用户数据位于 `%LOCALAPPDATA%\LaunchFlow`。
 - Basic：从同一 Release 下载 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe`，并用同页的 `SHA256.txt` 校验。也可以从源码启动 `python -m editor.main_basic`，或打包 `LaunchFlow-Basic.exe`。它只接受 Application 与 http/https URL，启动时不要求许可证，数据位于 `%LOCALAPPDATA%\LaunchFlow-Basic`。工作台不会提供 Command、Wait、应用启动参数或自定义间隔，导出的独立启动器也使用不含这些能力的受限运行器。
 
 开发模式分别使用 `tools/run_editor_dev.ps1`（`LaunchFlow-Dev`）和 `tools/run_editor_basic_dev.ps1`（`LaunchFlow-Basic-Dev`）。默认的 `python tools/build_editor_release.py` 仍然只打包 Professional；Basic 需要显式加上 `--edition basic --non-interactive`。公开双版本资产可用 `python tools/package_public_release.py` 从已构建的 `LaunchFlow.exe` 与 `LaunchFlow-Basic.exe` 生成版本化文件名和组合 `SHA256.txt`。只需要 Basic 公开资产时，仍可使用 `python tools/package_basic_public_release.py`。
@@ -124,13 +124,13 @@ Application 步骤用于启动外部程序，本身不等待外部程序退出�
 
 因此，导出前应先在编辑器内试运行；导出后应在干净的 Windows 测试目录中再次运行生成的 EXE，并确认它没有在自身目录旁产生意外数据。向他人分发前，还应检查第三方软件的许可条款。
 
-Professional 工作台在选择输出路径并开始打包前，会再次校验本地离线许可。许可有效时不会因为这次复核再弹出确认或提示，流程与原来的成功导出相同；许可缺失、无效、过期或不匹配时会提示并中止导出。Basic 导出不检查许可。
+Professional 工作台在选择输出路径并开始打包前，会再次校验本地离线许可。许可有效时不会因为这次复核再弹出确认或提示，流程与原来的成功导出相同；许可缺失、无效、过期或不匹配时会提示并中止导出。Basic 导出不检查许可。 Professional 导出的独立启动器在执行命令步骤时会弹出可交互的控制台窗口（`CREATE_NEW_CONSOLE` 并继承标准输入输出），便于查看输出和交互；编辑器内试运行仍将输出捕获到日志面板，不弹出控制台。这不是完整的交互式终端功能。Basic 导出不包含命令步骤。
 
 ## ⚡ 快速开始
 
 ### 使用发布包
 
-请从 [GitHub Releases](https://github.com/forgottenlab/launchflow/releases) 下载对应的 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 或 `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`，并用同页的 `SHA256.txt` 核对校验和。当前项目仍处于 Beta；这些公开包仅支持 Windows x86_64，不是稳定版或跨平台生产发布。若页面尚未出现所需资产，请使用下面的源码方式，不要从非官方位置获取可执行文件。
+请从 [GitHub Release v0.2.0-beta.1](https://github.com/forgottenlab/launchflow/releases/tag/v0.2.0-beta.1) 下载对应的 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 或 `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`，并用同页的 `SHA256.txt` 核对校验和。当前项目仍处于 Beta；这些公开包仅支持 Windows x86_64，不是稳定版或跨平台生产发布。不要从非官方位置获取可执行文件。若你之前下载过同名的 Basic 安装包，校验和已经变化，请重新下载后再核对。
 
 Basic 发布包的基本流程：
 
@@ -235,7 +235,7 @@ Beta 后续工作会优先围绕可靠性和可理解性推进：
 
 1. 扩大真实 Windows 桌面、不同缩放比例和干净用户环境的回归覆盖。
 2. 继续改善导出前依赖检查、失败定位和面向普通用户的提示。
-3. 完善发布资产、校验信息、升级说明和可重复构建记录。
+3. 继续完善升级说明和可重复构建记录；公开检查点已随发布提供同页 `SHA256.txt`。
 4. 在不改变通用步骤定位的前提下优化方案组织、历史记录和可访问性。
 5. 评估未来在线授权设计，但不会削弱现有离线签名验证边界。
 

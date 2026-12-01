@@ -175,5 +175,11 @@ Phase 1b **没有**引入 Basic / Professional 启动入口，没有切换数据
 - 已新增明确的 Basic 启动入口 `editor/main_basic.py`，并在启动时设置进程级 Basic 上下文。当前产品入口 `editor/main.py` 仍保持 Professional / 未设置路径，不会被改成 Basic。
 - 已实现 `LaunchFlow-Basic` 数据目录隔离，Basic 不会探测或迁移 Professional 数据。
 - 已为 Basic 导出提供独立的受限运行器模板；Professional `EMBEDDED_TEMPLATE` 保持不变。
-- Professional 导出授权仍待后续单独审计。
+- Professional 导出授权仍待后续单独审计。后来状态见文末附录。
 - 详见 `docs/dual-edition-phase2-launch-isolation.md`。
+
+---
+
+## 附录：导出授权后续状态（2026-12-01，Asia/Shanghai）
+
+本附录不改写上文 Phase 1b 当时的历史结论。后来的公开检查点 `v0.2.0-beta.1` 已在 Professional 工作台导出前落地无感许可复核：许可有效时不增加额外提示，许可缺失、无效、过期或不匹配时警告并中止导出。Basic 导出不检查许可。底层 `build_single_file_exe()` 仍不读取许可证。详见 `docs/dual-edition-phase2-launch-isolation.md` 第 10 节与 `docs/architecture.md` 第 29 节。

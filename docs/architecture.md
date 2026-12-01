@@ -329,7 +329,7 @@ Basic 导出启动器的日志写在 `%LOCALAPPDATA%\LaunchFlow-Basic` 下。
 
 - 源码试运行调用链为 `MainWindow` → `TrialRunWorker(QThread)` → `RuntimeExecutor` → `runtime.command_runner`。Qt 主线程只接收 Signal 日志，不直接等待子进程。
 - Command、Application 与 URL 保持独立语义：Command 等待完成并捕获 stdout/stderr/return code；Application 与 URL 分别由 `shared/platform/applications.py` 和 `shared/platform/urls.py` 构造不可变启动规格，runtime 仍拥有 fire-and-forget `Popen` 或 `os.startfile` 的实际执行。
-- Windows Command 使用 `CREATE_NO_WINDOW`、`STARTF_USESHOWWINDOW`、`SW_HIDE`。cmd 前缀为 `cmd.exe /d /s /c`，PowerShell 为无 Profile、NonInteractive 调用。
+- 编辑器试运行中的 Windows Command 使用 `CREATE_NO_WINDOW`、`STARTF_USESHOWWINDOW`、`SW_HIDE`。cmd 前缀为 `cmd.exe /d /s /c`，PowerShell 为无 Profile、NonInteractive 调用。Professional 导出启动器中的 Command 步骤改用 `CREATE_NEW_CONSOLE` 并继承标准输入输出，会弹出可交互控制台；这不是完整的交互式终端功能。Basic 导出启动器不包含 Command。
 - 导出启动器是独立嵌入式执行器，不直接导入源码 RuntimeExecutor；构建器把 Command、Application 与 URL 的共享启动规格写入深拷贝后的内部方案，随包应用资产仍从 `_MEIPASS/launchflow_assets` 解析，用户方案 JSON 不包含这些内部字段。
 - `editor/main.py` 在创建 QApplication 前设置 `forgottenlab.launchflow.editor`，并从源码 `assets/` 或 frozen `_MEIPASS/assets/` 加载 ICO。
 - PyInstaller 构建必须在完整 Conda 激活环境中执行，尤其需让 `Library/bin` 进入 PATH，以便正确收集运行时 DLL。
@@ -337,7 +337,7 @@ Basic 导出启动器的日志写在 `%LOCALAPPDATA%\LaunchFlow-Basic` 下。
 ## 11. Command pipe and license administration boundaries
 
 - UI 试运行链路为 `MainWindow` → `TrialRunWorker(QThread)` → `RuntimeExecutor` → `runtime.command_runner.execute_command`。
-- Command 使用参数列表、`shell=False`、`stdin=DEVNULL`、stdout/stderr PIPE 和 `communicate()`；Windows 保留 `CREATE_NO_WINDOW`。含双引号的 cmd 文本使用一次性环境变量恢复引号，避免 Python C-runtime quoting 向 cmd 注入反斜杠。
+- 编辑器试运行链路中，Command 使用参数列表、`shell=False`、`stdin=DEVNULL`、stdout/stderr PIPE 和 `communicate()`；Windows 保留 `CREATE_NO_WINDOW`。含双引号的 cmd 文本使用一次性环境变量恢复引号，避免 Python C-runtime quoting 向 cmd 注入反斜杠。
 - `success/failed` 只表示业务结果；按钮重新启用和 worker 引用释放必须等待 `QThread.finished`。
 - 非零 return code 是已成功启动并完成的进程结果，保留两路输出后记录失败，但不伪装成启动异常。
 - 客户端申请码由 `licensing/request_token.py` 管理；`LFREQ1` 包含非秘密请求元数据和复制损坏校验和，旧申请码保持兼容。
@@ -392,7 +392,7 @@ Basic 导出启动器的日志写在 `%LOCALAPPDATA%\LaunchFlow-Basic` 下。
 - 历史目标先安全解析到临时对象，再决定是否替换 `current_plan`，因此文件缺失或 JSON 损坏不会破坏当前编辑状态，也不改变方案 schema。
 - `calculate_drop_target()` 集中处理首项上/下半区与 20px 首尾扩展区；自定义 drag layer 只负责视觉和插入索引，最终仍调用 `reorder_steps()`。
 - `LogConsole` 以 `LogKind` 和 `QTextCharFormat` 增量写入 QTextDocument，最多保留 4000 blocks；磁盘 logger 始终保存原始纯文本。
-- 日志仅在用户位于底部时自动跟随；用户向上查看时保留位置并显示“有新输出”。collapsed/normal/expanded 只改变 splitter 预设，不改变运行日志或 Command 隐藏终端语义。
+- 日志仅在用户位于底部时自动跟随；用户向上查看时保留位置并显示“有新输出”。collapsed/normal/expanded 只改变 splitter 预设，不改变运行日志或编辑器试运行中 Command 的隐藏终端语义。
 
 ## 17. 拖拽生命周期、响应式日志工具栏与分段输入控件
 
@@ -526,7 +526,7 @@ LaunchFlow 现在是同一产品的两个独立分发版本：Basic 与 Professi
 ### Professional / 当前默认产品入口
 
 - 启动 `python -m editor.main`，打包 `LaunchFlow.exe`，或从同一 `v0.2.0-beta.1` Release 下载 `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`。
-- 保留 Command、Wait、应用启动参数、自定义延迟以及现有快捷方式打开方式；工作台界面保持原样。
+- 保留 Command、Wait（已保存步骤仍可加载和运行）、应用启动参数、自定义延迟以及现有快捷方式打开方式。工作台不再提供“+ 等待”按钮；步骤间隔请使用“后续延迟”。
 - 启动时检查离线许可；数据目录为 `%LOCALAPPDATA%\LaunchFlow`，开发模式为 `LaunchFlow-Dev`（`tools/run_editor_dev.ps1`）。
 - Professional 导出继续使用既有 `EMBEDDED_TEMPLATE`，其内容保持不变。
 - 工作台导出前会再做一次无感许可复核：许可有效时不额外提示，许可缺失、无效、过期或不匹配时警告并中止导出。底层 `build_single_file_exe()` 仍不读取许可证。导出 exe 不是 Professional 独有能力。
