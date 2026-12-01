@@ -105,6 +105,8 @@ def main() -> int:
         require(text.count("```") % 2 == 0, f"unbalanced code fence in {readme}")
         require("v0.2.0-beta.1" in text and "0.2.0-beta.1" in text, f"public Basic version missing in {readme}")
         require("LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe" in text, f"public Basic asset name missing in {readme}")
+        require("LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe" in text, f"public Professional asset name missing in {readme}")
+        require("不包含 Professional" not in text and "does not include a Professional build" not in text, f"stale Basic-only release wording remains in {readme}")
         require("application" in text.lower() and "command" in text.lower() and "wait" in text.lower(), f"step types missing in {readme}")
         require("licensing/" in text and "tools/build_single_exe.py" in text, f"real repository layout missing in {readme}")
         require("exporter/" not in text.split("```text", 1)[1].split("```", 1)[0], f"nonexistent exporter directory listed in {readme}")

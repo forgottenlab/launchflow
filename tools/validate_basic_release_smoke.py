@@ -34,7 +34,9 @@ from shared.app_paths import APP_DATA_ENV, APP_SUBDIRECTORIES
 from tools.package_basic_public_release import (
     DEFAULT_BASIC_EXE_NAME,
     SHA256_FILENAME,
+    parse_sha256_file,
     public_basic_asset_name,
+    public_professional_asset_name,
     sha256_digest,
 )
 from tools.validate_release_smoke import _check_forbidden_release_files, _stop_process_tree
@@ -354,9 +356,19 @@ def main(argv: list[str] | None = None) -> int:
         hashed = public_exe if public_exe.is_file() else exe_path
         sha_file = hashed.parent / SHA256_FILENAME
         require(sha_file.is_file(), f"public SHA256.txt is missing next to {hashed}")
-        sha_text = sha_file.read_bytes()
-        expected = f"{sha256_digest(hashed)}\r\n\r\n{hashed.name}".encode("ascii")
-        require(sha_text == expected, f"SHA256.txt does not match {hashed.name}")
+        entries = parse_sha256_file(sha_file)
+        by_name = {name: digest for digest, name in entries}
+        digest = sha256_digest(hashed)
+        require(hashed.name in by_name, f"SHA256.txt does not list {hashed.name}")
+        require(by_name[hashed.name] == digest, f"SHA256.txt does not match {hashed.name}")
+        listed = []
+        for name in (public_basic_asset_name(), public_professional_asset_name()):
+            sibling = hashed.parent / name
+            if sibling.is_file():
+                listed.append(sibling)
+        if len(listed) == 2:
+            expected = [(sha256_digest(path), path.name) for path in listed]
+            require(entries == expected, "combined SHA256.txt does not list both public assets in order")
 
     probe = _short_basic_startup_probe(exe_path)
     print("basic release smoke ok")

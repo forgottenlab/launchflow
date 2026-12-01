@@ -180,7 +180,7 @@
 
 ## 双版本入口（2026-11-24）
 
-当前公开 Basic 检查点是 `v0.2.0-beta.1`。验证公开安装包时，请启动 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe`：不应出现激活页，数据应写入 `%LOCALAPPDATA%\LaunchFlow-Basic`，也不应读取 `%LOCALAPPDATA%\LaunchFlow`。本清单前面的激活与 Professional 导出检查，仍针对 Professional / 现有产品路径：`LaunchFlow.exe` 或 `python -m editor.main`，数据位于 `%LOCALAPPDATA%\LaunchFlow`。
+当前公开检查点是 `v0.2.0-beta.1`。验证公开 Basic 安装包时，请启动 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe`：不应出现激活页，数据应写入 `%LOCALAPPDATA%\LaunchFlow-Basic`，也不应读取 `%LOCALAPPDATA%\LaunchFlow`。验证公开 Professional 安装包时，请启动 `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`：许可缺失或无效时应进入激活流程，数据应写入 `%LOCALAPPDATA%\LaunchFlow`，也不应写入 `%LOCALAPPDATA%\LaunchFlow-Basic`。本清单前面的激活与 Professional 导出检查，同样适用于该 Professional 公开安装包，以及源码路径 `LaunchFlow.exe` 或 `python -m editor.main`。
 
 源码或本地打包的 Basic 验证可以使用：
 

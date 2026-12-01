@@ -291,7 +291,7 @@ TEST-0001.lic
 ## 9. 双语项目文档与截图
 
 - `README.md` 是完整简体中文入口，`README_EN.md` 是独立英文入口；两者均在首行区域提供语言切换。
-- 文档将当前公开 Basic 检查点与应用内部版本都写为 `v0.2.0-beta.1` / `0.2.0-beta.1`，并继续说明这是 Beta 而不是稳定版。历史预发布 `v0.1.0-beta` 与 `v0.1.0-beta.2` 保持不变。
+- 文档将当前公开双版本检查点与应用内部版本都写为 `v0.2.0-beta.1` / `0.2.0-beta.1`，并继续说明这是 Beta 而不是稳定版。历史预发布 `v0.1.0-beta` 与 `v0.1.0-beta.2` 保持不变。
 - 公开 README 截图由 `tools/generate_readme_screenshots.py` 实例化正式窗口和控件生成，使用隔离数据目录且不读取或创建许可证，并同时覆盖 Professional 与 Basic 工作台。
 - `tools/check_readme_docs_smoke.py` 检查截图尺寸与唯一性、双语引用、本地链接、公开路径、敏感请求内容和残留占位文案。
 - 截图脚本使用真实 Windows 中文字体渲染；它用于可重复文档采集，不替代物理鼠标、键盘、系统主题和打包 EXE 验证。
@@ -305,7 +305,7 @@ python tools/check_readme_docs_smoke.py
 
 ## 10. 双版本实现说明（2026-11-24）
 
-当前公开发布的 Basic 检查点是 `v0.2.0-beta.1`。请从 GitHub Releases 下载 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 与 `SHA256.txt`，在校验后再测试。该包仅面向 Windows x86_64，免费且无需激活，不是稳定版，也不包含 Professional。
+当前公开发布检查点是 `v0.2.0-beta.1`。请从 GitHub Releases 下载 `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` 或 `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`，并用同一份 `SHA256.txt` 校验后再测试。这些包仅面向 Windows x86_64，不是稳定版或跨平台生产发布。Basic 免费且无需激活；Professional 使用离线许可。
 
 Basic 测试要点：
 
@@ -313,9 +313,16 @@ Basic 测试要点：
 - 正式数据目录：`%LOCALAPPDATA%\LaunchFlow-Basic`；开发数据目录：`tools/run_editor_basic_dev.ps1` 指向 `%LOCALAPPDATA%\LaunchFlow-Basic-Dev`
 - Basic 不读取、不迁移 Professional 数据，启动时也不要求许可证，不应出现激活页
 - Basic 只接受 Application 与 http/https URL；工作台不提供 Command、Wait、应用启动参数或自定义间隔；导出使用受限运行器
-- 构建与校验：`python tools/build_editor_release.py --edition basic --non-interactive`，`python tools/package_basic_public_release.py`，`python tools/validate_basic_release_smoke.py`
+- 构建与校验：`python tools/build_editor_release.py --edition basic --non-interactive`，`python tools/package_public_release.py` 或 `python tools/package_basic_public_release.py`，`python tools/validate_basic_release_smoke.py`
 
-Professional / 现有单一产品路径仍从源码使用 `python -m editor.main`，或自行打包 `LaunchFlow.exe`，走离线授权，数据位于 `%LOCALAPPDATA%\LaunchFlow`。上一个公开的单一编辑器检查点仍是 `v0.1.0-beta.2`；本阶段没有发布新的 Professional 安装包。不要把 Basic 公开包当成 Professional，也不要把历史 `v0.1.0-beta.2` 资产当成新的 Basic 安装包。
+Professional 测试要点：
+
+- 发布包启动：`LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe`，或源码启动 `python -m editor.main`
+- 正式数据目录：`%LOCALAPPDATA%\LaunchFlow`；开发数据目录：`tools/run_editor_dev.ps1` 指向 `%LOCALAPPDATA%\LaunchFlow-Dev`
+- 启动时检查离线许可；许可缺失或无效时应进入激活流程。工作台在导出前会再次无感复核许可。
+- 构建与校验：`python tools/build_editor_release.py --edition professional --non-interactive`，`python tools/package_public_release.py`，`python tools/validate_professional_release_smoke.py`
+
+不要把 Basic 公开包当成 Professional，也不要把历史 `v0.1.0-beta.2` 资产当成这一检查点的新安装包。历史预发布 `v0.1.0-beta` 与 `v0.1.0-beta.2` 保持不变。
 
 ## 11. 免责声明
 
