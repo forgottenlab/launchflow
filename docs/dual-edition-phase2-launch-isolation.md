@@ -1,6 +1,6 @@
 # LaunchFlow 双版本架构 — Phase 2 启动入口、数据隔离与 Basic 运行器
 
-- 状态：Phase 2 已实现明确的 Basic / Professional 启动入口、Basic 数据目录隔离，以及受限的 Basic 导出运行器；本文记录的是该阶段完成时的状态，当时不是一次新的公开发布。后来的公开 Basic 发布见 `v0.2.0-beta.1`
+- 状态：Phase 2 已实现明确的 Basic / Professional 启动入口、Basic 数据目录隔离，以及受限的 Basic 导出运行器；本文记录的是该阶段完成时的状态，当时不是一次新的公开发布。后来的公开发布检查点见 `v0.2.0-beta.1`（同一标签下的 Basic 与 Professional）
 - 日期：2026-11-24（Asia/Shanghai）
 - 新增或接线模块：`editor/launch.py`、`editor/main_basic.py`、`tools/basic_embedded_runner.py`、`tools/run_editor_basic_dev.ps1`
 - 测试：`tools/check_dual_edition_phase2_smoke.py`
