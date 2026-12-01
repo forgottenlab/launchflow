@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Documentation / 文档
+- 在公开检查点 `v0.2.0-beta.1` 发布之后，对齐仓库文档与该双版本 GitHub Release：澄清当前下载入口、编辑器试运行与 Professional 导出启动器的控制台语义，以及实验性 macOS CI 证据的分层表述。这些文档修订不属于已发布的 `v0.2.0-beta.1` GitHub Release 内容。
+
 ---
 
 ## [0.2.0-beta.1] - 2026-12-01
@@ -135,6 +138,30 @@ All notable changes to this project will be documented in this file.
 - 将编辑器发布版构建的 PyInstaller spec 输出限制在 build 目录。
 - 补充 `.lnk`、外部依赖、授权私钥和 `.lic` 发布边界说明。
 - 补充 `.gitignore` 对 `.lic`、`.tmp/` 与 GUI smoke 临时目录的排除。
+
+---
+
+## [0.1.0-beta.2] - 2026-07-15
+
+This is a brief historical prerelease summary reconstructed from the published GitHub Release notes and contemporary documentation. The git tag and GitHub Release were not changed.
+
+### Added / 新增
+- 新增中英文 README
+- 新增真实界面截图与文档
+
+### Improved / 优化
+- 重构拖拽生命周期，修复 Qt Item 删除问题
+- 优化 Ghost Card 拖拽视觉效果
+- 重构日志控制台布局
+- 新增响应式日志工具栏
+- 修复深浅主题下的边框问题
+- 修复 SpinBox 在不同 DPI 下的显示问题
+
+### Notes / 说明
+- This is a beta release
+- 当前版本仍属于 Beta 阶段，功能和界面细节后续可能继续调整
+- 发布资产为当时的单一编辑器安装包 `LaunchFlow-v0.1.0-beta.2-win-x64.exe` 与 `SHA256.txt`，不是后来的双版本检查点
+- 历史测试授权文件可能失效
 
 ---
 

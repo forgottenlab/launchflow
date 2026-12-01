@@ -14,7 +14,7 @@ The only permitted matrix statuses are `Supported`, `Partially portable`, `Windo
 | Capability | Windows | Linux target | macOS target | Portability | Notes |
 |---|---|---|---|---|---|
 | Editor startup | Supported | Planned | Planned | Partially portable | No known P0 import-only blocker; the Windows identity API is delayed in `shared/platform/desktop.py`, but neither target has native-host evidence. |
-| macOS arm64 CI bootstrap | Not planned yet | Not planned yet | Planned | Partially portable | Phase 2a1 prepares a read-only `macos-15` job, guarded source/offscreen checks, and an unsigned non-production onedir bundle. The workflow has not run; the bundle launch probe is `BLOCKED` before identity/request generation, so this is infrastructure rather than support evidence. |
+| macOS arm64 CI bootstrap | Not planned yet | Not planned yet | Planned | Partially portable | Phase 2a1/2a2 recorded GitHub-hosted Apple Silicon Run #4 (`31788202143`) as the first successful experimental baseline: source/import, Qt offscreen MainWindow, synthetic plan/runtime, coupling and docs gates, plus a static check of an unsigned non-production `LaunchFlow.app`. The bundle launch probe remains `BLOCKED` before identity/request generation. This is experimental CI evidence, not a supported public release platform. |
 | Plan save/load | Supported | Partially portable | Partially portable | Partially portable | JSON conversion/save is neutral (`shared/models.py:117-187`, `editor/services/plan_service.py:295-316`); platform parameters remain. |
 | Recent plans | Supported | Partially portable | Partially portable | Partially portable | Plan history service is reusable after `PlatformPaths`; physical single-click/focus behavior still needs validation. |
 | Four step schema | Supported | Partially portable | Partially portable | Partially portable | `app`, `url`, `command`, `wait` remain unchanged (`shared/models.py:31,145-187`). |
@@ -104,13 +104,17 @@ implemented.
 ## Phase 2a1 macOS arm64 CI bootstrap
 
 The `macos-15` workflow, static smoke, experimental builder, bundle probe, and
-launch-boundary report are prepared. The job is read-only, uses pinned
+launch-boundary report are on `main`. The job is read-only, uses pinned
 dependencies and isolated `$RUNNER_TEMP` paths, and uploads only an explicit
-seven-day evidence allowlist. It has not yet produced a real GitHub Actions run.
+seven-day evidence allowlist. GitHub-hosted Apple Silicon Run #4 (`31788202143`)
+is the documented first successful experimental baseline; see
+`docs/architecture.md` section 28 and `CHANGELOG.md`.
 
 Offscreen MainWindow and injected plan/backend checks cannot establish native
 GUI or backend support. Bundle execution remains `BLOCKED` because current
 missing-license startup reads identity and creates a request before any safe
 ready marker. No signing, notarization, stable macOS identity, physical-device,
-clean-host, Gatekeeper, or Release evidence exists. Every macOS status in the
-capability matrix therefore remains unchanged.
+clean-host, Gatekeeper, or Release evidence exists. Windows x86_64 remains the
+only supported public Beta platform. This experimental CI evidence must not be
+upgraded to a stable or cross-platform production-support claim. Every macOS
+support status in the capability matrix therefore remains unchanged.

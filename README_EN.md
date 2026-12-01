@@ -100,7 +100,7 @@ Before an upgrade, back up valuable plan JSON files and any application data tha
 
 This release offers both LaunchFlow Basic and LaunchFlow Professional under the shared checkpoint `v0.2.0-beta.1`. Verify the chosen installer with the accompanying `SHA256.txt`. Do not treat the historical `v0.1.0-beta.2` assets as the new installers for this checkpoint.
 
-- Professional: download `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe` from [GitHub Releases](https://github.com/forgottenlab/launchflow/releases) and verify it with the accompanying `SHA256.txt`. You can also start `python -m editor.main` from source, or package `LaunchFlow.exe`. It keeps Command, Wait, advanced Application options, the existing shortcut-open behavior, and offline licensing. User data lives under `%LOCALAPPDATA%\LaunchFlow`.
+- Professional: download `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe` from [GitHub Release v0.2.0-beta.1](https://github.com/forgottenlab/launchflow/releases/tag/v0.2.0-beta.1) and verify it with the accompanying `SHA256.txt`. You can also start `python -m editor.main` from source, or package `LaunchFlow.exe`. It keeps Command, Wait, advanced Application options, the existing shortcut-open behavior, and offline licensing. User data lives under `%LOCALAPPDATA%\LaunchFlow`.
 - Basic: download `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` from the same Release and verify it with the accompanying `SHA256.txt`. You can also start `python -m editor.main_basic` from source, or package `LaunchFlow-Basic.exe`. It accepts only Application and http/https URL steps, does not require a license at startup, and stores data under `%LOCALAPPDATA%\LaunchFlow-Basic`. The workbench does not offer Command, Wait, application arguments, or custom delays, and exported standalone launchers use a restricted runner that does not embed those capabilities.
 
 Developer mode uses `tools/run_editor_dev.ps1` (`LaunchFlow-Dev`) and `tools/run_editor_basic_dev.ps1` (`LaunchFlow-Basic-Dev`). The default `python tools/build_editor_release.py` command still packages only Professional; Basic requires an explicit `--edition basic --non-interactive`. The public dual-edition asset names and combined `SHA256.txt` can be produced from already-built `LaunchFlow.exe` and `LaunchFlow-Basic.exe` with `python tools/package_public_release.py`. The Basic-only helper `python tools/package_basic_public_release.py` remains available.
@@ -124,13 +124,13 @@ The result is a Windows onefile launcher created for the current plan. It contai
 
 Always test the plan in the editor before export. Then run the generated EXE again from a clean Windows test directory and verify that it does not leave unexpected runtime data beside itself. Review the distribution terms of every third-party application before sharing a bundled launcher.
 
-The Professional workbench re-checks the local offline license before the export file dialog and packaging start. If the license is valid, export continues exactly as a successful export does today, with no extra confirmation for the check. If the license is missing, invalid, expired, or bound to another machine, LaunchFlow shows a warning and does not complete the export. Basic export does not check a license.
+The Professional workbench re-checks the local offline license before the export file dialog and packaging start. If the license is valid, export continues exactly as a successful export does today, with no extra confirmation for the check. If the license is missing, invalid, expired, or bound to another machine, LaunchFlow shows a warning and does not complete the export. Basic export does not check a license. A Professional exported launcher opens an interactive console window for Command steps (`CREATE_NEW_CONSOLE`, with inherited standard I/O) so output and interaction are visible; editor trial runs still capture output in the log panel and do not open a console. This is not a complete interactive-terminal feature. Basic export does not include Command steps.
 
 ## ⚡ Quick Start
 
 ### Using a packaged build
 
-Download `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` or `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe` from [GitHub Releases](https://github.com/forgottenlab/launchflow/releases), then verify the chosen file with the accompanying `SHA256.txt`. LaunchFlow is still in Beta. These public packages are Windows x86_64 only; they are not a stable or cross-platform production release. If the required asset is not present on that page, use the source workflow below instead of downloading an executable from an unofficial location.
+Download `LaunchFlow-Basic-v0.2.0-beta.1-win-x64.exe` or `LaunchFlow-Professional-v0.2.0-beta.1-win-x64.exe` from [GitHub Release v0.2.0-beta.1](https://github.com/forgottenlab/launchflow/releases/tag/v0.2.0-beta.1), then verify the chosen file with the accompanying `SHA256.txt`. LaunchFlow is still in Beta. These public packages are Windows x86_64 only; they are not a stable or cross-platform production release. Do not download an executable from an unofficial location. If you previously downloaded a same-named Basic installer, the checksum has changed; download it again and re-verify.
 
 A normal Basic packaged workflow is:
 
@@ -235,7 +235,7 @@ Work after this Beta checkpoint will concentrate on reliability and clarity:
 
 1. Extend physical Windows coverage across display scaling settings and clean user environments.
 2. Improve pre-export dependency review, failure localization, and explanations for non-technical users.
-3. Complete public release assets, checksum publication, upgrade notes, and repeatable build evidence.
+3. Continue improving upgrade notes and repeatable build evidence; the public checkpoint already ships an on-page `SHA256.txt`.
 4. Refine plan organization, history, and accessibility without changing the general-purpose four-step model.
 5. Evaluate a future online-authorization design without weakening the existing signed offline boundary.
 
