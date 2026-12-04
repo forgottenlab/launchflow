@@ -4,6 +4,11 @@
 
 <p align="center">🌐 <strong>English</strong> · <a href="README.md">简体中文</a></p>
 
+<p align="center">
+  <a href="docs/platform-support-matrix.md"><img src="https://img.shields.io/badge/Windows-x86__64-0067b8?style=flat-square&amp;labelColor=555555" alt="Supported platform Windows x86_64"></a>
+  <a href="https://github.com/forgottenlab/launchflow/releases"><img src="https://img.shields.io/github/v/release/forgottenlab/launchflow?include_prereleases&amp;style=flat-square&amp;label=Release" alt="Latest published release including Beta prereleases"></a>
+</p>
+
 Professional combines applications, web pages, commands, and wait steps into reusable and exportable launch plans, with offline licensing. Basic is free, requires no activation, and covers only local Application and HTTP(S) URL workflows.
 
 [View changelog](./CHANGELOG.md)

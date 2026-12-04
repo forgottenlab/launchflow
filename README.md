@@ -4,6 +4,11 @@
 
 <p align="center">🌐 <a href="README_EN.md">English</a> · <strong>简体中文</strong></p>
 
+<p align="center">
+  <a href="docs/platform-support-matrix.md"><img src="https://img.shields.io/badge/Windows-x86__64-0067b8?style=flat-square&amp;labelColor=555555" alt="支持平台 Windows x86_64"></a>
+  <a href="https://github.com/forgottenlab/launchflow/releases"><img src="https://img.shields.io/github/v/release/forgottenlab/launchflow?include_prereleases&amp;style=flat-square&amp;label=Release" alt="包含 Beta 预发布的最新发布版本"></a>
+</p>
+
 Professional 提供“打开应用、访问网页、执行命令、等待”四种步骤和离线许可，并可保存、运行与导出工作流；Basic 免费、无需激活，只用于编排本地应用和 HTTP(S) 网页流程。
 
 [查看更新日志](./CHANGELOG.md)
