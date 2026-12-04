@@ -1,8 +1,10 @@
-# 🚀 LaunchFlow
+<h1 align="center">🚀 LaunchFlow</h1>
 
-[简体中文](./README.md) | **[English](./README_EN.md)**
+<p align="center">A visual Windows workflow editor.</p>
 
-> A visual Windows workflow editor. Professional combines applications, web pages, commands, and wait steps into reusable and exportable launch plans, with offline licensing. Basic is free, requires no activation, and covers only local Application and HTTP(S) URL workflows.
+<p align="center">🌐 <strong>English</strong> · <a href="README.md">简体中文</a></p>
+
+Professional combines applications, web pages, commands, and wait steps into reusable and exportable launch plans, with offline licensing. Basic is free, requires no activation, and covers only local Application and HTTP(S) URL workflows.
 
 [View changelog](./CHANGELOG.md)
 

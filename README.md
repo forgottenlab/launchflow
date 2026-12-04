@@ -1,8 +1,10 @@
-# 🚀 LaunchFlow
+<h1 align="center">🚀 LaunchFlow</h1>
 
-**[简体中文](./README.md)** | [English](./README_EN.md)
+<p align="center">面向 Windows 的可视化流程编排工具。</p>
 
-> 面向 Windows 的可视化流程编排工具。Professional 提供“打开应用、访问网页、执行命令、等待”四种步骤和离线许可，并可保存、运行与导出工作流；Basic 免费、无需激活，只用于编排本地应用和 HTTP(S) 网页流程。
+<p align="center">🌐 <a href="README_EN.md">English</a> · <strong>简体中文</strong></p>
+
+Professional 提供“打开应用、访问网页、执行命令、等待”四种步骤和离线许可，并可保存、运行与导出工作流；Basic 免费、无需激活，只用于编排本地应用和 HTTP(S) 网页流程。
 
 [查看更新日志](./CHANGELOG.md)
 
